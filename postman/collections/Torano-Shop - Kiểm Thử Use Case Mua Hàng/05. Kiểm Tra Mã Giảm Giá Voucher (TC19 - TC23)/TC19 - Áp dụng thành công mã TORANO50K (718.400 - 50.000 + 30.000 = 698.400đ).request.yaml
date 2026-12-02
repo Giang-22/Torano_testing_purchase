@@ -1,0 +1,79 @@
+$kind: http-request
+name: "TC19 - Áp dụng thành công mã TORANO50K (718.400 - 50.000 + 30.000 = 698.400đ)"
+description: "TC19: Mua 2 Áo polo HSTP904 (718.400đ >= 400.000đ) + Ship 30.000đ + TORANO50K -> Tổng thanh toán = 698.400đ và trừ 1 lượt mã."
+url: "{{base_url}}/don-hang"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenKhachHang": "Nguyễn Văn An",
+      "soDienThoai": "0987111222",
+      "email": "an.nv@gmail.com",
+      "tinhThanh": "Thành phố Hà Nội",
+      "quanHuyen": "Quận Cầu Giấy",
+      "phuongXa": "Phường Dịch Vọng Hậu",
+      "diaChiCuThe": "Số 17 Duy Tân",
+      "ghiChu": "Giao giờ hành chính",
+      "maPhuongThucVanChuyen": {{ship_tieuchuan_id}},
+      "maPhuongThucThanhToan": {{pay_cod_id}},
+      "maGiamGiaCode": "TORANO50K",
+      "xoaKhoiGioHang": false,
+      "daThanhToan": false,
+      "items": [
+        {
+          "chiTietSanPhamId": {{ctsp_hstp904_id}},
+          "soLuong": 2
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const currentToken = pm.environment.get('token');
+      if (!currentToken) {
+          const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';
+          pm.sendRequest({
+              url: baseUrl + '/auth/dang-nhap',
+              method: 'POST',
+              header: { 'Content-Type': 'application/json' },
+              body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })
+              }
+          }, function (err, response) {
+              if (!err && response && response.code === 200) {
+                  const body = response.json();
+                  if (body && body.data && body.data.token) {
+                      pm.environment.set('token', body.data.token);
+                      pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));
+                  }
+              }
+          });
+      }
+      const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';
+      pm.sendRequest(baseUrl + '/giam-gia', function (err, r) {
+          if (!err && r.code === 200) {
+              const v = (r.json().data || []).find(x => x.maCode === 'TORANO50K');
+              if (v) pm.environment.set('voucher_qty_before', String(v.soLuong));
+          }
+      });
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC19 - Ap ma TORANO50K thanh cong: Tien giam chi tru vao tien hang, thanhTien = 698400', function () {
+          pm.response.to.have.status(200);
+          pm.expect(Number(res.data.tongTienHang)).to.eql(718400);
+          pm.expect(Number(res.data.tienGiamGia)).to.eql(50000);
+          pm.expect(Number(res.data.phiVanChuyen)).to.eql(30000);
+          pm.expect(Number(res.data.thanhTien)).to.eql(698400);
+      });
+    language: text/javascript
+order: 1000

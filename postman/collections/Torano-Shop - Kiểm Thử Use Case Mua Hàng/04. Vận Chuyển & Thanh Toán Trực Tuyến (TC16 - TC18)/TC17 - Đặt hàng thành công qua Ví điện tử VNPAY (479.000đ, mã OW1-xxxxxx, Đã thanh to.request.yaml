@@ -1,0 +1,71 @@
+$kind: http-request
+name: "TC17 - Đặt hàng thành công qua Ví điện tử VNPAY (479.000đ, mã OW1-xxxxxx, Đã thanh toán)"
+description: "TC17: Chọn Ví điện tử VNPAY (id=3) và xác nhận đã chuyển khoản (daThanhToan=true) -> Tổng 479.000đ, mã đơn OW1-xxxxxx, trạng thái DA_THANH_TOAN."
+url: "{{base_url}}/don-hang"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenKhachHang": "Nguyễn Văn An",
+      "soDienThoai": "0987111222",
+      "email": "an.nv@gmail.com",
+      "tinhThanh": "Thành phố Hà Nội",
+      "quanHuyen": "Quận Cầu Giấy",
+      "phuongXa": "Phường Dịch Vọng Hậu",
+      "diaChiCuThe": "Số 17 Duy Tân",
+      "ghiChu": "Giao giờ hành chính",
+      "maPhuongThucVanChuyen": {{ship_tieuchuan_id}},
+      "maPhuongThucThanhToan": {{pay_vnpay_id}},
+      "maGiamGiaCode": "",
+      "xoaKhoiGioHang": false,
+      "daThanhToan": true,
+      "items": [
+        {
+          "chiTietSanPhamId": {{ctsp_hsbk801_id}},
+          "soLuong": 1
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const currentToken = pm.environment.get('token');
+      if (!currentToken) {
+          const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';
+          pm.sendRequest({
+              url: baseUrl + '/auth/dang-nhap',
+              method: 'POST',
+              header: { 'Content-Type': 'application/json' },
+              body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })
+              }
+          }, function (err, response) {
+              if (!err && response && response.code === 200) {
+                  const body = response.json();
+                  if (body && body.data && body.data.token) {
+                      pm.environment.set('token', body.data.token);
+                      pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));
+                  }
+              }
+          });
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC17 - Thanh toan VNPAY 479000 thanh cong, ma OW1-xxxxxx, trang thai DA_THANH_TOAN', function () {
+          pm.response.to.have.status(200);
+          pm.expect(Number(res.data.thanhTien)).to.eql(479000);
+          pm.expect(res.data.maDonHangCode).to.match(/^OW1-\d{6}$/);
+          pm.expect(res.data.trangThaiThanhToan).to.eql('DA_THANH_TOAN');
+      });
+    language: text/javascript
+order: 5000

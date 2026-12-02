@@ -1,0 +1,20 @@
+$kind: http-request
+name: "TC04.2 - Kiểm tra Giỏ hàng trống (tongSoLuong = 0, items rỗng)"
+description: "TC04 Bước 2: Mở giỏ hàng của thanhhang.pham@gmail.com -> Trả về danh sách rỗng để UI hiển thị 'Giỏ Hàng Của Bạn Đang Trống'."
+url: "{{base_url}}/gio-hang?maTaiKhoan={{ma_tai_khoan_thanhhang}}"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{token_thanhhang}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC04.2 - Gio hang trong (tongSoLuong = 0, items = [])', function () {
+          pm.response.to.have.status(200);
+          pm.expect(Number(res.data.tongSoLuong)).to.eql(0);
+          pm.expect(res.data.items).to.be.an('array').that.is.empty;
+      });
+    language: text/javascript
+order: 10000

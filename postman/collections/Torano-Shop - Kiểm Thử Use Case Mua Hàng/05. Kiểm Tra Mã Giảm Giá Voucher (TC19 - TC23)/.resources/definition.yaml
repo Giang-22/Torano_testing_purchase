@@ -1,0 +1,3 @@
+$kind: collection
+description: "Đối ứng TC19 đến TC23 trong Testcase.docx: Áp mã TORANO50K hợp lệ, Gỡ bỏ mã, Mã không tồn tại (TORANO99999), Chưa đủ tối thiểu 400k, Hết hạn (TORANOHETHAN), Chưa đến ngày (TORANO2027), Hết lượt (TORANOGIAMGIA50)."
+order: 5000

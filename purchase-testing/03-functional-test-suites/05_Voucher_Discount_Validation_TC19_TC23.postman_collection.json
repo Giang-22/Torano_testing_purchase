@@ -1,0 +1,634 @@
+{
+  "info": {
+    "_postman_id": "b7c42091-8a1e-4b35-9f0c-000000000005",
+    "name": "Suite 05 - Áp Dụng & Kiểm Tra Điều Kiện Mã Giảm Giá (TC19 - TC23)",
+    "description": "Đối ứng TC19 đến TC23 trong Testcase.docx: Áp mã TORANO50K hợp lệ, Gỡ bỏ mã, Mã không tồn tại (TORANO99999), Chưa đủ tối thiểu 400k, Hết hạn (TORANOHETHAN), Chưa đến ngày (TORANO2027), Hết lượt (TORANOGIAMGIA50).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "TC19 - Áp dụng thành công mã TORANO50K (718.400 - 50.000 + 30.000 = 698.400đ)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC19: Mua 2 Áo polo HSTP904 (718.400đ >= 400.000đ) + Ship 30.000đ + TORANO50K -> Tổng thanh toán = 698.400đ và trừ 1 lượt mã.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Nguyễn Văn An\",\n  \"soDienThoai\": \"0987111222\",\n  \"email\": \"an.nv@gmail.com\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Quận Cầu Giấy\",\n  \"phuongXa\": \"Phường Dịch Vọng Hậu\",\n  \"diaChiCuThe\": \"Số 17 Duy Tân\",\n  \"ghiChu\": \"Giao giờ hành chính\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"TORANO50K\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hstp904_id}},\n      \"soLuong\": 2\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const currentToken = pm.environment.get('token');",
+              "if (!currentToken) {",
+              "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "    pm.sendRequest({",
+              "        url: baseUrl + '/auth/dang-nhap',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })",
+              "        }",
+              "    }, function (err, response) {",
+              "        if (!err && response && response.code === 200) {",
+              "            const body = response.json();",
+              "            if (body && body.data && body.data.token) {",
+              "                pm.environment.set('token', body.data.token);",
+              "                pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));",
+              "            }",
+              "        }",
+              "    });",
+              "}",
+              "const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "pm.sendRequest(baseUrl + '/giam-gia', function (err, r) {",
+              "    if (!err && r.code === 200) {",
+              "        const v = (r.json().data || []).find(x => x.maCode === 'TORANO50K');",
+              "        if (v) pm.environment.set('voucher_qty_before', String(v.soLuong));",
+              "    }",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC19 - Ap ma TORANO50K thanh cong: Tien giam chi tru vao tien hang, thanhTien = 698400', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(Number(res.data.tongTienHang)).to.eql(718400);",
+              "    pm.expect(Number(res.data.tienGiamGia)).to.eql(50000);",
+              "    pm.expect(Number(res.data.phiVanChuyen)).to.eql(30000);",
+              "    pm.expect(Number(res.data.thanhTien)).to.eql(698400);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC20 - Kiểm tra Tổng thanh toán khi gỡ bỏ mã giảm giá (718.400 + 30.000 = 748.400đ)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC20: Cùng 2 Áo polo HSTP904 (718.400đ) + Ship 30.000đ nhưng gỡ bỏ mã giảm giá -> Tổng thanh toán trở lại 748.400đ.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Nguyễn Văn An\",\n  \"soDienThoai\": \"0987111222\",\n  \"email\": \"an.nv@gmail.com\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Quận Cầu Giấy\",\n  \"phuongXa\": \"Phường Dịch Vọng Hậu\",\n  \"diaChiCuThe\": \"Số 17 Duy Tân\",\n  \"ghiChu\": \"Giao giờ hành chính\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hstp904_id}},\n      \"soLuong\": 2\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const currentToken = pm.environment.get('token');",
+              "if (!currentToken) {",
+              "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "    pm.sendRequest({",
+              "        url: baseUrl + '/auth/dang-nhap',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })",
+              "        }",
+              "    }, function (err, response) {",
+              "        if (!err && response && response.code === 200) {",
+              "            const body = response.json();",
+              "            if (body && body.data && body.data.token) {",
+              "                pm.environment.set('token', body.data.token);",
+              "                pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC20 - Khi go bo ma giam gia, tienGiamGia = 0 va thanhTien = 748400', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(Number(res.data.tienGiamGia)).to.eql(0);",
+              "    pm.expect(Number(res.data.thanhTien)).to.eql(748400);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC21 - Từ chối mã giảm giá không tồn tại trong CSDL ('TORANO99999')",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC21: Nhập mã giảm giá không có trong CSDL 'TORANO99999' -> Báo lỗi 'Mã giảm giá không hợp lệ'.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Nguyễn Văn An\",\n  \"soDienThoai\": \"0987111222\",\n  \"email\": \"an.nv@gmail.com\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Quận Cầu Giấy\",\n  \"phuongXa\": \"Phường Dịch Vọng Hậu\",\n  \"diaChiCuThe\": \"Số 17 Duy Tân\",\n  \"ghiChu\": \"Giao giờ hành chính\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"TORANO99999\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hstp904_id}},\n      \"soLuong\": 2\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const currentToken = pm.environment.get('token');",
+              "if (!currentToken) {",
+              "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "    pm.sendRequest({",
+              "        url: baseUrl + '/auth/dang-nhap',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })",
+              "        }",
+              "    }, function (err, response) {",
+              "        if (!err && response && response.code === 200) {",
+              "            const body = response.json();",
+              "            if (body && body.data && body.data.token) {",
+              "                pm.environment.set('token', body.data.token);",
+              "                pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC21 - Tu choi ma TORANO99999 khong ton tai voi thong bao Ma giam gia khong hop le', function () {",
+              "    pm.expect([400, 404]).to.include(pm.response.code);",
+              "    pm.expect(res.code).to.eql(1025);",
+              "    pm.expect(res.message).to.eql('Mã giảm giá không hợp lệ');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC22 - Từ chối mã TORANO50K khi đơn chưa đạt tối thiểu 400.000đ (359.200đ -> HTTP 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC22: Mua 1 Áo polo HSTP904 sau KM = 359.200đ (< 400.000đ tối thiểu của TORANO50K) -> Báo lỗi HTTP 400.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Nguyễn Văn An\",\n  \"soDienThoai\": \"0987111222\",\n  \"email\": \"an.nv@gmail.com\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Quận Cầu Giấy\",\n  \"phuongXa\": \"Phường Dịch Vọng Hậu\",\n  \"diaChiCuThe\": \"Số 17 Duy Tân\",\n  \"ghiChu\": \"Giao giờ hành chính\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"TORANO50K\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hstp904_id}},\n      \"soLuong\": 1\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const currentToken = pm.environment.get('token');",
+              "if (!currentToken) {",
+              "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "    pm.sendRequest({",
+              "        url: baseUrl + '/auth/dang-nhap',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })",
+              "        }",
+              "    }, function (err, response) {",
+              "        if (!err && response && response.code === 200) {",
+              "            const body = response.json();",
+              "            if (body && body.data && body.data.token) {",
+              "                pm.environment.set('token', body.data.token);",
+              "                pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC22 - Tu choi khi don hang 359200 chua dat toi thieu 400000 (HTTP 400, code 1027)', function () {",
+              "    pm.response.to.have.status(400);",
+              "    pm.expect(res.code).to.eql(1027);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC23.1 - Từ chối mã giảm giá đã hết hạn sử dụng ('TORANOHETHAN' -> HTTP 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC23 (Hết hạn): Mã TORANOHETHAN có ngày kết thúc 31/10/2026 -> Báo lỗi 'Mã giảm giá đã hết hạn sử dụng'.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Nguyễn Văn An\",\n  \"soDienThoai\": \"0987111222\",\n  \"email\": \"an.nv@gmail.com\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Quận Cầu Giấy\",\n  \"phuongXa\": \"Phường Dịch Vọng Hậu\",\n  \"diaChiCuThe\": \"Số 17 Duy Tân\",\n  \"ghiChu\": \"Giao giờ hành chính\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"TORANOHETHAN\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hstp904_id}},\n      \"soLuong\": 1\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const currentToken = pm.environment.get('token');",
+              "if (!currentToken) {",
+              "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "    pm.sendRequest({",
+              "        url: baseUrl + '/auth/dang-nhap',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })",
+              "        }",
+              "    }, function (err, response) {",
+              "        if (!err && response && response.code === 200) {",
+              "            const body = response.json();",
+              "            if (body && body.data && body.data.token) {",
+              "                pm.environment.set('token', body.data.token);",
+              "                pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC23.1 - Bao loi Ma giam gia da het han su dung (HTTP 400, code 1029)', function () {",
+              "    pm.response.to.have.status(400);",
+              "    pm.expect(res.code).to.eql(1029);",
+              "    pm.expect(res.message).to.eql('Mã giảm giá đã hết hạn sử dụng');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC23.2 - Từ chối mã giảm giá chưa đến ngày sử dụng ('TORANO2027' -> HTTP 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC23 (Chưa thể sử dụng): Mã TORANO2027 bắt đầu từ 01/01/2027 -> Báo lỗi 'Mã giảm giá chưa thể sử dụng'.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Nguyễn Văn An\",\n  \"soDienThoai\": \"0987111222\",\n  \"email\": \"an.nv@gmail.com\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Quận Cầu Giấy\",\n  \"phuongXa\": \"Phường Dịch Vọng Hậu\",\n  \"diaChiCuThe\": \"Số 17 Duy Tân\",\n  \"ghiChu\": \"Giao giờ hành chính\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"TORANO2027\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hstp904_id}},\n      \"soLuong\": 1\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const currentToken = pm.environment.get('token');",
+              "if (!currentToken) {",
+              "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "    pm.sendRequest({",
+              "        url: baseUrl + '/auth/dang-nhap',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })",
+              "        }",
+              "    }, function (err, response) {",
+              "        if (!err && response && response.code === 200) {",
+              "            const body = response.json();",
+              "            if (body && body.data && body.data.token) {",
+              "                pm.environment.set('token', body.data.token);",
+              "                pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC23.2 - Bao loi Ma giam gia chua the su dung (HTTP 400, code 1028)', function () {",
+              "    pm.response.to.have.status(400);",
+              "    pm.expect(res.code).to.eql(1028);",
+              "    pm.expect(res.message).to.eql('Mã giảm giá chưa thể sử dụng');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC23.3 - Từ chối mã giảm giá đã hết lượt sử dụng ('TORANOGIAMGIA50' -> HTTP 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC23 (Hết lượt): Mã TORANOGIAMGIA50 có so_luong = 0 -> Báo lỗi 'Mã giảm giá đã hết lượt sử dụng'.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Nguyễn Văn An\",\n  \"soDienThoai\": \"0987111222\",\n  \"email\": \"an.nv@gmail.com\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Quận Cầu Giấy\",\n  \"phuongXa\": \"Phường Dịch Vọng Hậu\",\n  \"diaChiCuThe\": \"Số 17 Duy Tân\",\n  \"ghiChu\": \"Giao giờ hành chính\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"TORANOGIAMGIA50\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hstp904_id}},\n      \"soLuong\": 2\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const currentToken = pm.environment.get('token');",
+              "if (!currentToken) {",
+              "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "    pm.sendRequest({",
+              "        url: baseUrl + '/auth/dang-nhap',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })",
+              "        }",
+              "    }, function (err, response) {",
+              "        if (!err && response && response.code === 200) {",
+              "            const body = response.json();",
+              "            if (body && body.data && body.data.token) {",
+              "                pm.environment.set('token', body.data.token);",
+              "                pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC23.3 - Bao loi Ma giam gia da het luot su dung (HTTP 400, code 1026)', function () {",
+              "    pm.response.to.have.status(400);",
+              "    pm.expect(res.code).to.eql(1026);",
+              "    pm.expect(res.message).to.eql('Mã giảm giá đã hết lượt sử dụng');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+$kind: http-request
+name: "TC07.2 - Xác minh tồn kho HSTP305 (CTSP id=53) trở về 0 sau khi đặt"
+description: "TC07 Bước 6: Kiểm tra số lượng tồn kho trong CSDL của biến thể id=53 đã trở về 0 (Hết hàng)."
+url: "{{base_url}}/chi-tiet-san-pham/{{ctsp_hstp305_l_id}}"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC07.2 - So luong ton kho cua CTSP id=53 tro ve 0', function () {
+          pm.response.to.have.status(200);
+          pm.expect(Number(res.data.soLuongTon)).to.eql(0);
+      });
+    language: text/javascript
+order: 5000

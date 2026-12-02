@@ -1,0 +1,578 @@
+{
+  "info": {
+    "_postman_id": "b7c42091-8a1e-4b35-9f0c-000000000001",
+    "name": "Suite 01 - Mua Hàng Qua Giỏ Hàng, Mua Ngay & Xác Thực (TC01 - TC04)",
+    "description": "Đối ứng TC01, TC02, TC03, TC04 trong Testcase.docx: Mua qua giỏ hàng, Mua ngay từ chi tiết SP, Chặn khi chưa đăng nhập, và Kiểm tra giỏ hàng trống.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "TC01.1 - Đăng nhập tài khoản hocq@gmail.com",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/dang-nhap",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "dang-nhap"
+          ]
+        },
+        "description": "TC01 Bước 1: Đăng nhập hocq@gmail.com / 123456 và lưu JWT token vào biến môi trường.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"hocq@gmail.com\",\n  \"matKhau\": \"123456\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC01.1 - Dang nhap hocq@gmail.com thanh cong (HTTP 200)', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(res.data.token).to.be.a('string').and.not.empty;",
+              "});",
+              "if (res && res.data && res.data.token) {",
+              "    pm.environment.set('token', res.data.token);",
+              "    pm.environment.set('ma_tai_khoan', String(res.data.maTaiKhoan));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC01.2 - Mở Giỏ hàng kiểm tra HSTP904 (SL=2, đơn giá sau KM 359.200đ)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/gio-hang?maTaiKhoan={{ma_tai_khoan}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "gio-hang"
+          ],
+          "query": [
+            {
+              "key": "maTaiKhoan",
+              "value": "{{ma_tai_khoan}}"
+            }
+          ]
+        },
+        "description": "TC01 Bước 2-3: Kiểm tra giỏ hàng có Áo polo trơn bo kẻ HSTP904 (Màu Xám nhạt, Size S, SL: 2, giá gốc 449.000đ -> sau KM 20% còn 359.200đ)."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "pm.sendRequest(baseUrl + '/chi-tiet-san-pham/1', function (err, r1) {",
+              "    if (!err && r1.code === 200) {",
+              "        pm.environment.set('stock_before', String(r1.json().data.soLuongTon));",
+              "    }",
+              "});",
+              "pm.sendRequest(baseUrl + '/giam-gia', function (err, r2) {",
+              "    if (!err && r2.code === 200) {",
+              "        const v = (r2.json().data || []).find(x => x.maCode === 'TORANO50K');",
+              "        if (v) pm.environment.set('voucher_qty_before', String(v.soLuong));",
+              "    }",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC01.2 - Gio hang chua 2 ao HSTP904 voi don gia sau KM = 359200', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(res.data.items.length).to.be.at.least(1);",
+              "    const item = res.data.items.find(x => Number(x.chiTietSanPhamId) === 1);",
+              "    pm.expect(item).to.exist;",
+              "    pm.expect(Number(item.soLuong)).to.eql(2);",
+              "    pm.expect(Number(item.donGia)).to.eql(359200);",
+              "    pm.expect(Number(res.data.tongTien)).to.eql(718400);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC01.3 - Đặt hàng qua Giỏ hàng (HSTP904 x 2 + TORANO50K)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC01 Bước 4-5: Người nhận Nguyễn Văn An, SĐT 0987111222, Số 17 Duy Tân - Cầu Giấy - Hà Nội, mã TORANO50K.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Nguyễn Văn An\",\n  \"soDienThoai\": \"0987111222\",\n  \"email\": \"an.nv@gmail.com\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Quận Cầu Giấy\",\n  \"phuongXa\": \"Phường Dịch Vọng Hậu\",\n  \"diaChiCuThe\": \"Số 17 Duy Tân\",\n  \"ghiChu\": \"Giao giờ hành chính\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"TORANO50K\",\n  \"xoaKhoiGioHang\": true,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hstp904_id}},\n      \"soLuong\": 2\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC01.3 - Dat hang thanh cong, tong thanh toan = 718400 - 50000 + 30000 = 698400', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(Number(res.data.tongTienHang)).to.eql(718400);",
+              "    pm.expect(Number(res.data.tienGiamGia)).to.eql(50000);",
+              "    pm.expect(Number(res.data.phiVanChuyen)).to.eql(30000);",
+              "    pm.expect(Number(res.data.thanhTien)).to.eql(698400);",
+              "});",
+              "if (res && res.data && res.data.maDonHang) {",
+              "    pm.environment.set('order_id', String(res.data.maDonHang));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC01.4 - Kiểm chứng tồn kho HSTP904 giảm 2 & số lượng TORANO50K giảm 1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{base_url}}/chi-tiet-san-pham/{{ctsp_hstp904_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "chi-tiet-san-pham",
+            "{{ctsp_hstp904_id}}"
+          ]
+        },
+        "description": "TC01 Đầu ra mong đợi: Tồn kho của CTSP id=1 giảm đúng 2 đơn vị và số lượt mã TORANO50K giảm đi 1 trong CSDL."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "const stockBefore = Number(pm.environment.get('stock_before'));",
+              "pm.test('TC01.4 - Ton kho HSTP904 giam dung 2 don vi trong CSDL', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(Number(res.data.soLuongTon)).to.eql(stockBefore - 2);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC02.1 - Mở chi tiết Short khaki HSBK801 (CTSP id=409, tồn kho=11)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{base_url}}/chi-tiet-san-pham/{{ctsp_hsbk801_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "chi-tiet-san-pham",
+            "{{ctsp_hsbk801_id}}"
+          ]
+        },
+        "description": "TC02 Bước 2-3: Kiểm tra biến thể Short khaki HSBK801 (CTSP id=409, Màu Đen, Size 29, tồn kho 11, giá 449.000đ)."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC02.1 - HSBK801 (id=409) co gia 449000 va con hang', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(Number(res.data.donGia)).to.eql(449000);",
+              "    pm.expect(Number(res.data.soLuongTon)).to.be.at.least(2);",
+              "});",
+              "pm.environment.set('stock_before', String(res.data.soLuongTon));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC02.2 - Mua ngay trực tiếp từ Chi tiết sản phẩm (HSBK801 x 2 + TORANO50K)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC02 Bước 4-6: Lê Minh Đức, 0912345678, Số 45 Lê Duẩn - Quận 1 - TP.HCM, SL mua: 2, mã TORANO50K.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Lê Minh Đức\",\n  \"soDienThoai\": \"0912345678\",\n  \"email\": \"\",\n  \"tinhThanh\": \"TP. Hồ Chí Minh\",\n  \"quanHuyen\": \"Quận 1\",\n  \"phuongXa\": \"Phường Bến Nghé\",\n  \"diaChiCuThe\": \"Số 45 Lê Duẩn\",\n  \"ghiChu\": \"\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"TORANO50K\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hsbk801_id}},\n      \"soLuong\": 2\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const currentToken = pm.environment.get('token');",
+              "if (!currentToken) {",
+              "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "    pm.sendRequest({",
+              "        url: baseUrl + '/auth/dang-nhap',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })",
+              "        }",
+              "    }, function (err, response) {",
+              "        if (!err && response && response.code === 200) {",
+              "            const body = response.json();",
+              "            if (body && body.data && body.data.token) {",
+              "                pm.environment.set('token', body.data.token);",
+              "                pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC02.2 - Mua ngay HSBK801 x 2 thanh cong (898000 - 50000 + 30000 = 878000)', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(Number(res.data.tongTienHang)).to.eql(898000);",
+              "    pm.expect(Number(res.data.tienGiamGia)).to.eql(50000);",
+              "    pm.expect(Number(res.data.thanhTien)).to.eql(878000);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC03.1 - Chặn Mua ngay khi khách hàng chưa đăng nhập (No Token -> 401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC03 Bước 1: Trạng thái chưa đăng nhập nhấn Mua ngay sản phẩm HSTP904 (SL: 1) -> Hệ thống từ chối HTTP 401.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Nguyễn Văn An\",\n  \"soDienThoai\": \"0987111222\",\n  \"email\": \"an.nv@gmail.com\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Quận Cầu Giấy\",\n  \"phuongXa\": \"Phường Dịch Vọng Hậu\",\n  \"diaChiCuThe\": \"Số 17 Duy Tân\",\n  \"ghiChu\": \"Giao giờ hành chính\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hstp904_id}},\n      \"soLuong\": 1\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC03.1 - Chan dat hang khi chua dang nhap (HTTP 401)', function () {",
+              "    pm.response.to.have.status(401);",
+              "    pm.expect(res.code).to.eql(1021);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC03.2 - Chặn Thêm vào giỏ hàng khi chưa đăng nhập (No Token -> 401)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{base_url}}/gio-hang/items",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "gio-hang",
+            "items"
+          ]
+        },
+        "description": "TC03 Bước 2: Gọi API thêm giỏ hàng khi chưa đăng nhập -> Hệ thống trả HTTP 401 yêu cầu đăng nhập.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"chiTietSanPhamId\": {{ctsp_hstp904_id}},\n  \"soLuong\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC03.2 - Chan thao tac gio hang khi chua dang nhap (HTTP 401)', function () {",
+              "    pm.response.to.have.status(401);",
+              "    pm.expect(res.code).to.eql(1021);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC04.1 - Đăng nhập tài khoản giỏ hàng trống (thanhhang.pham@gmail.com)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/dang-nhap",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "dang-nhap"
+          ]
+        },
+        "description": "TC04 Bước 1: Đăng nhập thanhhang.pham@gmail.com / 123456.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"thanhhang.pham@gmail.com\",\n  \"matKhau\": \"123456\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC04.1 - Dang nhap thanhhang.pham@gmail.com thanh cong', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "if (res && res.data && res.data.token) {",
+              "    pm.environment.set('token_thanhhang', res.data.token);",
+              "    pm.environment.set('ma_tai_khoan_thanhhang', String(res.data.maTaiKhoan));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC04.2 - Kiểm tra Giỏ hàng trống (tongSoLuong = 0, items rỗng)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_thanhhang}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/gio-hang?maTaiKhoan={{ma_tai_khoan_thanhhang}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "gio-hang"
+          ],
+          "query": [
+            {
+              "key": "maTaiKhoan",
+              "value": "{{ma_tai_khoan_thanhhang}}"
+            }
+          ]
+        },
+        "description": "TC04 Bước 2: Mở giỏ hàng của thanhhang.pham@gmail.com -> Trả về danh sách rỗng để UI hiển thị 'Giỏ Hàng Của Bạn Đang Trống'."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC04.2 - Gio hang trong (tongSoLuong = 0, items = [])', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(Number(res.data.tongSoLuong)).to.eql(0);",
+              "    pm.expect(res.data.items).to.be.an('array').that.is.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

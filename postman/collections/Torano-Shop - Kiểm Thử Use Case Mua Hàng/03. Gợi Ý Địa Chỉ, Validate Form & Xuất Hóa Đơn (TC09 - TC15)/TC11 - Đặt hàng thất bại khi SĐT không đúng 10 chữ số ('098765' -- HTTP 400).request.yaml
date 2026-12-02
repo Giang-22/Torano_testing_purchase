@@ -1,0 +1,69 @@
+$kind: http-request
+name: "TC11 - Đặt hàng thất bại khi SĐT không đúng 10 chữ số ('098765' -> HTTP 400)"
+description: "TC11: Nhập SĐT '098765' ít hơn 10 chữ số -> Báo lỗi 'Số điện thoại phải gồm đúng 10 chữ số'."
+url: "{{base_url}}/don-hang"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenKhachHang": "Nguyễn Văn An",
+      "soDienThoai": "098765",
+      "email": "an.nv@gmail.com",
+      "tinhThanh": "Thành phố Hà Nội",
+      "quanHuyen": "Quận Cầu Giấy",
+      "phuongXa": "Phường Dịch Vọng Hậu",
+      "diaChiCuThe": "Số 17 Duy Tân",
+      "ghiChu": "Giao giờ hành chính",
+      "maPhuongThucVanChuyen": {{ship_tieuchuan_id}},
+      "maPhuongThucThanhToan": {{pay_cod_id}},
+      "maGiamGiaCode": "",
+      "xoaKhoiGioHang": false,
+      "daThanhToan": false,
+      "items": [
+        {
+          "chiTietSanPhamId": {{ctsp_hstp904_id}},
+          "soLuong": 1
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const currentToken = pm.environment.get('token');
+      if (!currentToken) {
+          const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';
+          pm.sendRequest({
+              url: baseUrl + '/auth/dang-nhap',
+              method: 'POST',
+              header: { 'Content-Type': 'application/json' },
+              body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })
+              }
+          }, function (err, response) {
+              if (!err && response && response.code === 200) {
+                  const body = response.json();
+                  if (body && body.data && body.data.token) {
+                      pm.environment.set('token', body.data.token);
+                      pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));
+                  }
+              }
+          });
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC11 - Bao loi So dien thoai phai gom dung 10 chu so (HTTP 400)', function () {
+          pm.response.to.have.status(400);
+          pm.expect(res.message).to.eql('Số điện thoại phải gồm đúng 10 chữ số');
+      });
+    language: text/javascript
+order: 5000

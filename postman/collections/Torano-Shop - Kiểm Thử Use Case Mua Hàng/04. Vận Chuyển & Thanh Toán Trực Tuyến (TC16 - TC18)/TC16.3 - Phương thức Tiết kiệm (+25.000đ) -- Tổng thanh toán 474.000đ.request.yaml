@@ -1,0 +1,70 @@
+$kind: http-request
+name: "TC16.3 - Phương thức Tiết kiệm (+25.000đ) -> Tổng thanh toán 474.000đ"
+description: "TC16 (Tiết kiệm): Tiền hàng 449.000đ (HSBK801 x 1) + Ship Tiết kiệm 25.000đ = 474.000đ."
+url: "{{base_url}}/don-hang"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenKhachHang": "Nguyễn Văn An",
+      "soDienThoai": "0987111222",
+      "email": "an.nv@gmail.com",
+      "tinhThanh": "Thành phố Hà Nội",
+      "quanHuyen": "Quận Cầu Giấy",
+      "phuongXa": "Phường Dịch Vọng Hậu",
+      "diaChiCuThe": "Số 17 Duy Tân",
+      "ghiChu": "Giao giờ hành chính",
+      "maPhuongThucVanChuyen": {{ship_tietkiem_id}},
+      "maPhuongThucThanhToan": {{pay_cod_id}},
+      "maGiamGiaCode": "",
+      "xoaKhoiGioHang": false,
+      "daThanhToan": false,
+      "items": [
+        {
+          "chiTietSanPhamId": {{ctsp_hsbk801_id}},
+          "soLuong": 1
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const currentToken = pm.environment.get('token');
+      if (!currentToken) {
+          const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';
+          pm.sendRequest({
+              url: baseUrl + '/auth/dang-nhap',
+              method: 'POST',
+              header: { 'Content-Type': 'application/json' },
+              body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })
+              }
+          }, function (err, response) {
+              if (!err && response && response.code === 200) {
+                  const body = response.json();
+                  if (body && body.data && body.data.token) {
+                      pm.environment.set('token', body.data.token);
+                      pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));
+                  }
+              }
+          });
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC16.3 - Ship Tiet kiem +25000 -> Tong thanh toan = 474000', function () {
+          pm.response.to.have.status(200);
+          pm.expect(Number(res.data.phiVanChuyen)).to.eql(25000);
+          pm.expect(Number(res.data.thanhTien)).to.eql(474000);
+      });
+    language: text/javascript
+order: 4000

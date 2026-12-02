@@ -1,0 +1,76 @@
+$kind: http-request
+name: "RUN01 - Đặt hàng Data-Driven từ checkout_data.csv"
+description: "Nhấp chuột phải vào thư mục 06 -> Run -> chọn file postman/checkout_data.csv để chạy tự động 13 kịch bản."
+url: "{{base_url}}/don-hang"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenKhachHang": "{{tenKhachHang}}",
+      "soDienThoai": "{{soDienThoai}}",
+      "email": "{{email}}",
+      "tinhThanh": "{{tinhThanh}}",
+      "quanHuyen": "{{quanHuyen}}",
+      "phuongXa": "{{phuongXa}}",
+      "diaChiCuThe": "{{diaChiCuThe}}",
+      "ghiChu": "{{ghiChu}}",
+      "maPhuongThucVanChuyen": {{maPhuongThucVanChuyen}},
+      "maPhuongThucThanhToan": {{maPhuongThucThanhToan}},
+      "maGiamGiaCode": "{{voucherCode}}",
+      "xoaKhoiGioHang": false,
+      "daThanhToan": {{daThanhToan}},
+      "items": [
+        {
+          "chiTietSanPhamId": {{chiTietSanPhamId}},
+          "soLuong": {{soLuong}}
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const currentToken = pm.environment.get('token');
+      if (!currentToken) {
+          const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';
+          pm.sendRequest({
+              url: baseUrl + '/auth/dang-nhap',
+              method: 'POST',
+              header: { 'Content-Type': 'application/json' },
+              body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })
+              }
+          }, function (err, response) {
+              if (!err && response && response.code === 200) {
+                  const body = response.json();
+                  if (body && body.data && body.data.token) {
+                      pm.environment.set('token', body.data.token);
+                      pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));
+                  }
+              }
+          });
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const expectedStatus = Number(pm.iterationData.get('expectedStatus') || 200);
+      const expectedTotal = pm.iterationData.get('expectedThanhTien');
+      const tcId = pm.iterationData.get('testCase') || 'Single_Run';
+      pm.test('[' + tcId + '] HTTP status khop expectedStatus = ' + expectedStatus, function () {
+          pm.response.to.have.status(expectedStatus);
+      });
+      if (expectedStatus === 200 && expectedTotal !== undefined && String(expectedTotal) !== '') {
+          const res = pm.response.json();
+          pm.test('[' + tcId + '] Tong thanh toan khop ' + expectedTotal, function () {
+              pm.expect(Number(res.data.thanhTien)).to.eql(Number(expectedTotal));
+          });
+      }
+    language: text/javascript
+order: 1000

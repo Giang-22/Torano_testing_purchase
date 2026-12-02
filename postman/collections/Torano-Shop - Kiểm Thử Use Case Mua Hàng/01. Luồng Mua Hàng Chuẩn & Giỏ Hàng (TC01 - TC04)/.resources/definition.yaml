@@ -1,0 +1,3 @@
+$kind: collection
+description: "Đối ứng TC01, TC02, TC03, TC04 trong Testcase.docx: Mua qua giỏ hàng, Mua ngay từ chi tiết SP, Chặn khi chưa đăng nhập, và Kiểm tra giỏ hàng trống."
+order: 1000

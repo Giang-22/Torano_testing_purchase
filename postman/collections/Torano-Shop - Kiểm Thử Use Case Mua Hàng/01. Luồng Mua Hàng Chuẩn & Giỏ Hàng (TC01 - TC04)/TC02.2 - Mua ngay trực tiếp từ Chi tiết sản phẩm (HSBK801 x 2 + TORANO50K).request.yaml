@@ -1,0 +1,71 @@
+$kind: http-request
+name: "TC02.2 - Mua ngay trực tiếp từ Chi tiết sản phẩm (HSBK801 x 2 + TORANO50K)"
+description: "TC02 Bước 4-6: Lê Minh Đức, 0912345678, Số 45 Lê Duẩn - Quận 1 - TP.HCM, SL mua: 2, mã TORANO50K."
+url: "{{base_url}}/don-hang"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenKhachHang": "Lê Minh Đức",
+      "soDienThoai": "0912345678",
+      "email": "",
+      "tinhThanh": "TP. Hồ Chí Minh",
+      "quanHuyen": "Quận 1",
+      "phuongXa": "Phường Bến Nghé",
+      "diaChiCuThe": "Số 45 Lê Duẩn",
+      "ghiChu": "",
+      "maPhuongThucVanChuyen": {{ship_tieuchuan_id}},
+      "maPhuongThucThanhToan": {{pay_cod_id}},
+      "maGiamGiaCode": "TORANO50K",
+      "xoaKhoiGioHang": false,
+      "daThanhToan": false,
+      "items": [
+        {
+          "chiTietSanPhamId": {{ctsp_hsbk801_id}},
+          "soLuong": 2
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const currentToken = pm.environment.get('token');
+      if (!currentToken) {
+          const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';
+          pm.sendRequest({
+              url: baseUrl + '/auth/dang-nhap',
+              method: 'POST',
+              header: { 'Content-Type': 'application/json' },
+              body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })
+              }
+          }, function (err, response) {
+              if (!err && response && response.code === 200) {
+                  const body = response.json();
+                  if (body && body.data && body.data.token) {
+                      pm.environment.set('token', body.data.token);
+                      pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));
+                  }
+              }
+          });
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC02.2 - Mua ngay HSBK801 x 2 thanh cong (898000 - 50000 + 30000 = 878000)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(Number(res.data.tongTienHang)).to.eql(898000);
+          pm.expect(Number(res.data.tienGiamGia)).to.eql(50000);
+          pm.expect(Number(res.data.thanhTien)).to.eql(878000);
+      });
+    language: text/javascript
+order: 6000

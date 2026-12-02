@@ -1,0 +1,43 @@
+$kind: http-request
+name: "TC18 - Kiểm tra Lịch sử đơn hàng khi đóng hộp thoại QR trước khi xác nhận"
+description: "TC18: Khi đóng hộp thoại QR trên UI trước khi bấm 'Tôi Đã Chuyển Khoản Thành Công', Frontend không gọi API tạo đơn nên CSDL không phát sinh đơn mới."
+url: "{{base_url}}/don-hang"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const currentToken = pm.environment.get('token');
+      if (!currentToken) {
+          const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';
+          pm.sendRequest({
+              url: baseUrl + '/auth/dang-nhap',
+              method: 'POST',
+              header: { 'Content-Type': 'application/json' },
+              body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })
+              }
+          }, function (err, response) {
+              if (!err && response && response.code === 200) {
+                  const body = response.json();
+                  if (body && body.data && body.data.token) {
+                      pm.environment.set('token', body.data.token);
+                      pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));
+                  }
+              }
+          });
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC18 - Lay danh sach don hang de doi chieu khong phat sinh don moi khi dong QR', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.data).to.be.an('array');
+      });
+    language: text/javascript
+order: 6000

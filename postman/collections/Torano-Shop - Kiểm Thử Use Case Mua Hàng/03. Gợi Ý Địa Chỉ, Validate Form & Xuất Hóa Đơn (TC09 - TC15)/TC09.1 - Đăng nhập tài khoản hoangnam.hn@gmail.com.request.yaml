@@ -1,0 +1,29 @@
+$kind: http-request
+name: "TC09.1 - Đăng nhập tài khoản hoangnam.hn@gmail.com"
+description: "TC09 Bước 1: Đăng nhập hoangnam.hn@gmail.com / 123456 (tài khoản đã có 2 địa chỉ lưu sẵn)."
+url: "{{base_url}}/auth/dang-nhap"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "hoangnam.hn@gmail.com",
+      "matKhau": "123456"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC09.1 - Dang nhap hoangnam.hn@gmail.com thanh cong', function () {
+          pm.response.to.have.status(200);
+      });
+      if (res && res.data && res.data.token) {
+          pm.environment.set('token_hoangnam', res.data.token);
+          pm.environment.set('ma_tai_khoan_hoangnam', String(res.data.maTaiKhoan));
+      }
+    language: text/javascript
+order: 1000

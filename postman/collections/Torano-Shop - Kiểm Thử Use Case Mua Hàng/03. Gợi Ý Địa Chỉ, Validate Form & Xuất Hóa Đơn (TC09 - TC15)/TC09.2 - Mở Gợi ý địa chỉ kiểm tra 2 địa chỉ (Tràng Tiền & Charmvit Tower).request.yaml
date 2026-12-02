@@ -1,0 +1,30 @@
+$kind: http-request
+name: "TC09.2 - Mở Gợi ý địa chỉ kiểm tra 2 địa chỉ (Tràng Tiền & Charmvit Tower)"
+description: "TC09 Bước 3: Kiểm tra API gợi ý trả về đúng 2 địa chỉ đã lưu (Tràng Tiền - Hoàn Kiếm và Charmvit Tower, 117 Trần Duy Hưng - Cầu Giấy)."
+url: "{{base_url}}/dia-chi/goi-y?maTaiKhoan={{ma_tai_khoan_hoangnam}}"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC09.2 - Hien thi goi y chua Trang Tien va Charmvit Tower', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.data.length).to.be.at.least(2);
+          const allText = JSON.stringify(res.data);
+          pm.expect(allText).to.include('Tràng Tiền');
+          pm.expect(allText).to.include('Charmvit Tower');
+      });
+      if (res.data && res.data.length > 0) {
+          const pick = res.data[0];
+          pm.environment.set('suggested_ten', pick.tenKhachHang);
+          pm.environment.set('suggested_sdt', pick.soDienThoai);
+          pm.environment.set('suggested_email', pick.email || 'hoangnam.hn@gmail.com');
+          pm.environment.set('suggested_tinh', pick.tinhThanh);
+          pm.environment.set('suggested_huyen', pick.quanHuyen);
+          pm.environment.set('suggested_xa', pick.phuongXa);
+          pm.environment.set('suggested_diachi', pick.diaChiCuThe);
+      }
+    language: text/javascript
+order: 2000

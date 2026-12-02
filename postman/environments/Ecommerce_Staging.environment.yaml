@@ -1,0 +1,92 @@
+name: Ecommerce_Staging
+values:
+  - key: base_url
+    value: 'http://localhost:8080/api'
+  - key: token
+    value: ''
+  - key: ma_tai_khoan
+    value: '9010'
+  - key: token_thanhhang
+    value: ''
+  - key: ma_tai_khoan_thanhhang
+    value: '8'
+  - key: token_hoangnam
+    value: ''
+  - key: ma_tai_khoan_hoangnam
+    value: '5'
+  - key: ctsp_hstp904_id
+    value: '1'
+  - key: ctsp_hsbk801_id
+    value: '409'
+  - key: ctsp_hethang_id
+    value: '25'
+  - key: ctsp_hstp305_s_id
+    value: '51'
+  - key: ctsp_hstp305_l_id
+    value: '53'
+  - key: ship_tieuchuan_id
+    value: '1'
+  - key: ship_hoatoc_id
+    value: '2'
+  - key: ship_tietkiem_id
+    value: '3'
+  - key: pay_cod_id
+    value: '1'
+  - key: pay_vietqr_id
+    value: '2'
+  - key: pay_vnpay_id
+    value: '3'
+  - key: order_id
+    value: ''
+  - key: stock_before
+    value: ''
+  - key: voucher_qty_before
+    value: ''
+  - key: suggested_ten
+    value: 'Nguyễn Hoàng Nam'
+  - key: suggested_sdt
+    value: '0987654321'
+  - key: suggested_email
+    value: 'hoangnam.hn@gmail.com'
+  - key: suggested_tinh
+    value: 'Hà Nội'
+  - key: suggested_huyen
+    value: 'Quận Cầu Giấy'
+  - key: suggested_xa
+    value: 'Phường Trung Hòa'
+  - key: suggested_diachi
+    value: 'Tòa Charmvit Tower, 117 Trần Duy Hưng'
+  - key: testCase
+    value: 'Manual_Default_Run'
+  - key: tenKhachHang
+    value: 'Nguyễn Văn An'
+  - key: soDienThoai
+    value: '0987111222'
+  - key: email
+    value: 'an.nv@gmail.com'
+  - key: tinhThanh
+    value: 'Thành phố Hà Nội'
+  - key: quanHuyen
+    value: 'Quận Cầu Giấy'
+  - key: phuongXa
+    value: 'Phường Dịch Vọng Hậu'
+  - key: diaChiCuThe
+    value: 'Số 17 Duy Tân'
+  - key: ghiChu
+    value: 'Giao giờ hành chính'
+  - key: maPhuongThucVanChuyen
+    value: '1'
+  - key: maPhuongThucThanhToan
+    value: '1'
+  - key: voucherCode
+    value: 'TORANO50K'
+  - key: daThanhToan
+    value: 'false'
+  - key: chiTietSanPhamId
+    value: '1'
+  - key: soLuong
+    value: '2'
+  - key: expectedStatus
+    value: '200'
+  - key: expectedThanhTien
+    value: '698400'

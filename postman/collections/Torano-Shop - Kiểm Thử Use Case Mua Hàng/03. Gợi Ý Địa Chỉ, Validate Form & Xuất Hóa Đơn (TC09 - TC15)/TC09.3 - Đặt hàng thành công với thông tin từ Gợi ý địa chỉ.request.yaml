@@ -1,0 +1,45 @@
+$kind: http-request
+name: "TC09.3 - Đặt hàng thành công với thông tin từ Gợi ý địa chỉ"
+description: "TC09 Bước 4-5: Chọn Dùng địa chỉ này và nhấn Đặt hàng."
+url: "{{base_url}}/don-hang"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenKhachHang": "{{suggested_ten}}",
+      "soDienThoai": "{{suggested_sdt}}",
+      "email": "{{suggested_email}}",
+      "tinhThanh": "{{suggested_tinh}}",
+      "quanHuyen": "{{suggested_huyen}}",
+      "phuongXa": "{{suggested_xa}}",
+      "diaChiCuThe": "{{suggested_diachi}}",
+      "ghiChu": "Đặt hàng từ gợi ý địa chỉ",
+      "maPhuongThucVanChuyen": {{ship_tieuchuan_id}},
+      "maPhuongThucThanhToan": {{pay_cod_id}},
+      "maGiamGiaCode": "",
+      "xoaKhoiGioHang": false,
+      "daThanhToan": false,
+      "items": [
+        {
+          "chiTietSanPhamId": {{ctsp_hstp904_id}},
+          "soLuong": 1
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token_hoangnam}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC09.3 - Dat hang thanh cong bang dia chi goi y', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.data.maDonHang).to.exist;
+      });
+    language: text/javascript
+order: 3000

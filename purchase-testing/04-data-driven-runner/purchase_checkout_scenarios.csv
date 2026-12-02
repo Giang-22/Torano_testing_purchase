@@ -1,0 +1,22 @@
+testCase,tenKhachHang,soDienThoai,email,tinhThanh,quanHuyen,phuongXa,diaChiCuThe,ghiChu,maPhuongThucVanChuyen,maPhuongThucThanhToan,voucherCode,daThanhToan,chiTietSanPhamId,soLuong,expectedStatus,expectedThanhTien
+TC02_MuaNgay_HSBK801_SL2,Lê Minh Đức,0912345678,,TP. Hồ Chí Minh,Quận 1,Phường Bến Nghé,Số 45 Lê Duẩn,,1,1,TORANO50K,false,409,2,200,878000
+TC05_BienTheHetHang_CTSP25,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,1,,false,25,1,400,
+TC06_VuotTonKho_HSTP305_SL10,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,1,,false,51,10,400,
+TC08_SoLuongAm_Am5,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,1,,false,1,-5,400,
+TC10_BoTrongTruongBatBuoc,,,,,,,,,1,1,,false,1,1,400,
+TC11_SDT_KhongDu10So,Nguyễn Văn An,098765,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,1,,false,1,1,400,
+TC12_1_EmailSai_ThieuDomain,Nguyễn Văn An,0987111222,abc@,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,1,,false,1,1,400,
+TC12_2_EmailSai_ThieuAt,Nguyễn Văn An,0987111222,khachhang.gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,1,,false,1,1,400,
+TC13_DeTrongTruongKhongBatBuoc,Nguyễn Văn Bình,0912345678,,Hà Nội,Cầu Giấy,Trung Hòa,12 Trần Duy Hưng,,1,1,,false,1,1,200,389200
+TC14_XuatHoaDonCongTy,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,"Xuất HĐ: Công ty TNHH Torano (MST: 0109998888) - Đ/C: 311 Trường Chinh, Hà Nội",1,1,,false,1,1,200,389200
+TC16_1_ShipTieuChuan_30k,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,1,,false,409,1,200,479000
+TC16_2_ShipHoaToc_50k,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,2,1,,false,409,1,200,499000
+TC16_3_ShipTietKiem_25k,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,3,1,,false,409,1,200,474000
+TC17_ThanhToanVNPAY_479k,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,3,,true,409,1,200,479000
+TC19_ApMa_TORANO50K_698400,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,1,TORANO50K,false,1,2,200,698400
+TC20_GoBoMa_748400,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,1,,false,1,2,200,748400
+TC21_MaKhongTonTai_TORANO99999,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,1,TORANO99999,false,1,2,404,
+TC22_ChuaDuToiThieu_400k,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,1,TORANO50K,false,1,1,400,
+TC23_1_VoucherHetHan_TORANOHETHAN,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,1,TORANOHETHAN,false,1,1,400,
+TC23_2_VoucherChuaDenNgay_TORANO2027,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,1,TORANO2027,false,1,1,400,
+TC23_3_VoucherHetLuot_TORANOGIAMGIA50,Nguyễn Văn An,0987111222,an.nv@gmail.com,Thành phố Hà Nội,Quận Cầu Giấy,Phường Dịch Vọng Hậu,Số 17 Duy Tân,,1,1,TORANOGIAMGIA50,false,1,2,400,

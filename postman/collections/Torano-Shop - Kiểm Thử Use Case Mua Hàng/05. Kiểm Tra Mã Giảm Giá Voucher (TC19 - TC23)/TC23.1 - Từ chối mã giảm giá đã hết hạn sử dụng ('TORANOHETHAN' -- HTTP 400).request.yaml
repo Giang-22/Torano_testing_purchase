@@ -1,0 +1,70 @@
+$kind: http-request
+name: "TC23.1 - Từ chối mã giảm giá đã hết hạn sử dụng ('TORANOHETHAN' -> HTTP 400)"
+description: "TC23 (Hết hạn): Mã TORANOHETHAN có ngày kết thúc 31/10/2026 -> Báo lỗi 'Mã giảm giá đã hết hạn sử dụng'."
+url: "{{base_url}}/don-hang"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenKhachHang": "Nguyễn Văn An",
+      "soDienThoai": "0987111222",
+      "email": "an.nv@gmail.com",
+      "tinhThanh": "Thành phố Hà Nội",
+      "quanHuyen": "Quận Cầu Giấy",
+      "phuongXa": "Phường Dịch Vọng Hậu",
+      "diaChiCuThe": "Số 17 Duy Tân",
+      "ghiChu": "Giao giờ hành chính",
+      "maPhuongThucVanChuyen": {{ship_tieuchuan_id}},
+      "maPhuongThucThanhToan": {{pay_cod_id}},
+      "maGiamGiaCode": "TORANOHETHAN",
+      "xoaKhoiGioHang": false,
+      "daThanhToan": false,
+      "items": [
+        {
+          "chiTietSanPhamId": {{ctsp_hstp904_id}},
+          "soLuong": 1
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const currentToken = pm.environment.get('token');
+      if (!currentToken) {
+          const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';
+          pm.sendRequest({
+              url: baseUrl + '/auth/dang-nhap',
+              method: 'POST',
+              header: { 'Content-Type': 'application/json' },
+              body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })
+              }
+          }, function (err, response) {
+              if (!err && response && response.code === 200) {
+                  const body = response.json();
+                  if (body && body.data && body.data.token) {
+                      pm.environment.set('token', body.data.token);
+                      pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));
+                  }
+              }
+          });
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC23.1 - Bao loi Ma giam gia da het han su dung (HTTP 400, code 1029)', function () {
+          pm.response.to.have.status(400);
+          pm.expect(res.code).to.eql(1029);
+          pm.expect(res.message).to.eql('Mã giảm giá đã hết hạn sử dụng');
+      });
+    language: text/javascript
+order: 5000

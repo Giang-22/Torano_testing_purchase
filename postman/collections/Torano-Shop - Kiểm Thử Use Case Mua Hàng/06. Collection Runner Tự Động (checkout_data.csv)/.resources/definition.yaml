@@ -1,0 +1,3 @@
+$kind: collection
+description: "Chạy tự động hàng loạt 13 kịch bản Đặt hàng trong Testcase.docx từ file postman/checkout_data.csv."
+order: 6000

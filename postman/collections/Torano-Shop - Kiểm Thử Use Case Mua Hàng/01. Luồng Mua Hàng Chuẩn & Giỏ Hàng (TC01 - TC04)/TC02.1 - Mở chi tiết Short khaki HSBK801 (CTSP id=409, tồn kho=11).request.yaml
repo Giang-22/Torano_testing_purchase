@@ -1,0 +1,19 @@
+$kind: http-request
+name: "TC02.1 - Mở chi tiết Short khaki HSBK801 (CTSP id=409, tồn kho=11)"
+description: "TC02 Bước 2-3: Kiểm tra biến thể Short khaki HSBK801 (CTSP id=409, Màu Đen, Size 29, tồn kho 11, giá 449.000đ)."
+url: "{{base_url}}/chi-tiet-san-pham/{{ctsp_hsbk801_id}}"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC02.1 - HSBK801 (id=409) co gia 449000 va con hang', function () {
+          pm.response.to.have.status(200);
+          pm.expect(Number(res.data.donGia)).to.eql(449000);
+          pm.expect(Number(res.data.soLuongTon)).to.be.at.least(2);
+      });
+      pm.environment.set('stock_before', String(res.data.soLuongTon));
+    language: text/javascript
+order: 5000

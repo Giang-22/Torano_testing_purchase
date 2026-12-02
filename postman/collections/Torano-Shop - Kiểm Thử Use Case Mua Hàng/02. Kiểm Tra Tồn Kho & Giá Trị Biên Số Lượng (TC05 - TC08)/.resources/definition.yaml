@@ -1,0 +1,3 @@
+$kind: collection
+description: "Đối ứng TC05, TC06, TC07, TC08 trong Testcase.docx: Hết hàng (tồn = 0), Vượt tồn kho (mua 10 > tồn 2), Mua biên tối đa (mua 1 = tồn 1), và Nhập số lượng sai ('abc', -5)."
+order: 2000

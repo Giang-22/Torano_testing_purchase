@@ -1,0 +1,519 @@
+{
+  "info": {
+    "_postman_id": "b7c42091-8a1e-4b35-9f0c-000000000002",
+    "name": "Suite 02 - Kiểm Soát Tồn Kho & Giá Trị Biên Số Lượng (TC05 - TC08)",
+    "description": "Đối ứng TC05, TC06, TC07, TC08 trong Testcase.docx: Hết hàng (tồn = 0), Vượt tồn kho (mua 10 > tồn 2), Mua biên tối đa (mua 1 = tồn 1), và Nhập số lượng sai ('abc', -5).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "TC05.1 - Kiểm tra biến thể hết hàng có soLuongTon = 0 (CTSP id=25)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{base_url}}/chi-tiet-san-pham/{{ctsp_hethang_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "chi-tiet-san-pham",
+            "{{ctsp_hethang_id}}"
+          ]
+        },
+        "description": "TC05 Bước 2: Mở chi tiết biến thể có số lượng tồn kho bằng 0 để UI vô hiệu hóa nút Mua ngay / Thêm vào giỏ."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC05.1 - Bien the CTSP id=25 co soLuongTon = 0', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(Number(res.data.soLuongTon)).to.eql(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC05.2 - Chặn đặt mua khi biến thể đã hết hàng (soLuongTon = 0 -> HTTP 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC05 Kiểm chứng Backend: Nếu cố gửi request đặt mua biến thể tồn kho = 0 -> Hệ thống chặn với HTTP 400.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Nguyễn Văn An\",\n  \"soDienThoai\": \"0987111222\",\n  \"email\": \"an.nv@gmail.com\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Quận Cầu Giấy\",\n  \"phuongXa\": \"Phường Dịch Vọng Hậu\",\n  \"diaChiCuThe\": \"Số 17 Duy Tân\",\n  \"ghiChu\": \"Giao giờ hành chính\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hethang_id}},\n      \"soLuong\": 1\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const currentToken = pm.environment.get('token');",
+              "if (!currentToken) {",
+              "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "    pm.sendRequest({",
+              "        url: baseUrl + '/auth/dang-nhap',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })",
+              "        }",
+              "    }, function (err, response) {",
+              "        if (!err && response && response.code === 200) {",
+              "            const body = response.json();",
+              "            if (body && body.data && body.data.token) {",
+              "                pm.environment.set('token', body.data.token);",
+              "                pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC05.2 - Chan mua bien the het hang (HTTP 400, code 1018)', function () {",
+              "    pm.response.to.have.status(400);",
+              "    pm.expect(res.code).to.eql(1018);",
+              "    pm.expect(res.message).to.eql('Không đủ số lượng tồn kho');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC06 - Cảnh báo khi nhập số lượng Mua ngay vượt quá tồn kho (HSTP305 id=51, tồn=2, mua=10)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC06: Sản phẩm Áo polo dán seamless HSTP305 (CTSP id=51, Màu Hồng đất, Size S, tồn kho: 2), nhập số lượng 10 -> Báo lỗi 'Không đủ số lượng tồn kho'.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Nguyễn Văn An\",\n  \"soDienThoai\": \"0987111222\",\n  \"email\": \"an.nv@gmail.com\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Quận Cầu Giấy\",\n  \"phuongXa\": \"Phường Dịch Vọng Hậu\",\n  \"diaChiCuThe\": \"Số 17 Duy Tân\",\n  \"ghiChu\": \"Giao giờ hành chính\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hstp305_s_id}},\n      \"soLuong\": 10\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const currentToken = pm.environment.get('token');",
+              "if (!currentToken) {",
+              "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "    pm.sendRequest({",
+              "        url: baseUrl + '/auth/dang-nhap',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })",
+              "        }",
+              "    }, function (err, response) {",
+              "        if (!err && response && response.code === 200) {",
+              "            const body = response.json();",
+              "            if (body && body.data && body.data.token) {",
+              "                pm.environment.set('token', body.data.token);",
+              "                pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC06 - Tra ve HTTP 400 va thong bao Khong du so luong ton kho', function () {",
+              "    pm.response.to.have.status(400);",
+              "    pm.expect(res.code).to.eql(1018);",
+              "    pm.expect(res.message).to.eql('Không đủ số lượng tồn kho');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC07.1 - Mua thành công tại giá trị biên tối đa tồn kho (HSTP305 id=53, tồn=1, mua=1)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC07 Bước 1-5: Áo polo dán seamless HSTP305 (CTSP id=53, Màu Hồng đất, Size L, tồn kho: 1), đặt mua SL = 1 -> Đặt hàng thành công.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Nguyễn Văn An\",\n  \"soDienThoai\": \"0987111222\",\n  \"email\": \"an.nv@gmail.com\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Quận Cầu Giấy\",\n  \"phuongXa\": \"Phường Dịch Vọng Hậu\",\n  \"diaChiCuThe\": \"Số 17 Duy Tân\",\n  \"ghiChu\": \"Giao giờ hành chính\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hstp305_l_id}},\n      \"soLuong\": 1\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const currentToken = pm.environment.get('token');",
+              "if (!currentToken) {",
+              "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "    pm.sendRequest({",
+              "        url: baseUrl + '/auth/dang-nhap',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })",
+              "        }",
+              "    }, function (err, response) {",
+              "        if (!err && response && response.code === 200) {",
+              "            const body = response.json();",
+              "            if (body && body.data && body.data.token) {",
+              "                pm.environment.set('token', body.data.token);",
+              "                pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC07.1 - Mua thanh cong tai bien toi da ton kho (HTTP 200)', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(res.data.maDonHang).to.exist;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC07.2 - Xác minh tồn kho HSTP305 (CTSP id=53) trở về 0 sau khi đặt",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": {
+          "raw": "{{base_url}}/chi-tiet-san-pham/{{ctsp_hstp305_l_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "chi-tiet-san-pham",
+            "{{ctsp_hstp305_l_id}}"
+          ]
+        },
+        "description": "TC07 Bước 6: Kiểm tra số lượng tồn kho trong CSDL của biến thể id=53 đã trở về 0 (Hết hàng)."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC07.2 - So luong ton kho cua CTSP id=53 tro ve 0', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(Number(res.data.soLuongTon)).to.eql(0);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC08.1 - Kiểm tra gửi số lượng âm (soLuong = -5 -> HTTP 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC08 (API): Trên UI dấu trừ bị lọc bỏ; trên API nếu gửi soLuong = -5 thì Backend phải từ chối HTTP 400.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Nguyễn Văn An\",\n  \"soDienThoai\": \"0987111222\",\n  \"email\": \"an.nv@gmail.com\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Quận Cầu Giấy\",\n  \"phuongXa\": \"Phường Dịch Vọng Hậu\",\n  \"diaChiCuThe\": \"Số 17 Duy Tân\",\n  \"ghiChu\": \"Giao giờ hành chính\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hstp904_id}},\n      \"soLuong\": -5\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const currentToken = pm.environment.get('token');",
+              "if (!currentToken) {",
+              "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "    pm.sendRequest({",
+              "        url: baseUrl + '/auth/dang-nhap',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })",
+              "        }",
+              "    }, function (err, response) {",
+              "        if (!err && response && response.code === 200) {",
+              "            const body = response.json();",
+              "            if (body && body.data && body.data.token) {",
+              "                pm.environment.set('token', body.data.token);",
+              "                pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('TC08.1 - Tu choi so luong am -5 voi HTTP 400', function () {",
+              "    pm.response.to.have.status(400);",
+              "    pm.expect(res.code).to.eql(1015);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC08.2 - Kiểm tra gửi ký tự chữ vào số lượng (soLuong = 'abc')",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "TC08 (API): Trên UI ký tự 'abc' bị lọc về 1; trên API khi gửi chuỗi 'abc' vào trường kiểu số, ghi nhận mã lỗi phản hồi của Backend.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"Nguyễn Văn An\",\n  \"soDienThoai\": \"0987111222\",\n  \"email\": \"an.nv@gmail.com\",\n  \"tinhThanh\": \"Thành phố Hà Nội\",\n  \"quanHuyen\": \"Quận Cầu Giấy\",\n  \"phuongXa\": \"Phường Dịch Vọng Hậu\",\n  \"diaChiCuThe\": \"Số 17 Duy Tân\",\n  \"ghiChu\": \"Giao giờ hành chính\",\n  \"maPhuongThucVanChuyen\": {{ship_tieuchuan_id}},\n  \"maPhuongThucThanhToan\": {{pay_cod_id}},\n  \"maGiamGiaCode\": \"\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": false,\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{ctsp_hstp904_id}},\n      \"soLuong\": \"abc\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const currentToken = pm.environment.get('token');",
+              "if (!currentToken) {",
+              "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "    pm.sendRequest({",
+              "        url: baseUrl + '/auth/dang-nhap',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })",
+              "        }",
+              "    }, function (err, response) {",
+              "        if (!err && response && response.code === 200) {",
+              "            const body = response.json();",
+              "            if (body && body.data && body.data.token) {",
+              "                pm.environment.set('token', body.data.token);",
+              "                pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('TC08.2 - Ky vong HTTP 400 khi gui chuoi abc vao truong soLuong (Ghi nhan Bug neu tra 500)', function () {",
+              "    pm.response.to.have.status(400);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

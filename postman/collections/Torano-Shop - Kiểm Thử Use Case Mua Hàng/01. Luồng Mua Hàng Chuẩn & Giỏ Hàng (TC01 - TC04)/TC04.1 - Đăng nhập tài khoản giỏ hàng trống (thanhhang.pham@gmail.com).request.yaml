@@ -1,0 +1,29 @@
+$kind: http-request
+name: "TC04.1 - Đăng nhập tài khoản giỏ hàng trống (thanhhang.pham@gmail.com)"
+description: "TC04 Bước 1: Đăng nhập thanhhang.pham@gmail.com / 123456."
+url: "{{base_url}}/auth/dang-nhap"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "thanhhang.pham@gmail.com",
+      "matKhau": "123456"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC04.1 - Dang nhap thanhhang.pham@gmail.com thanh cong', function () {
+          pm.response.to.have.status(200);
+      });
+      if (res && res.data && res.data.token) {
+          pm.environment.set('token_thanhhang', res.data.token);
+          pm.environment.set('ma_tai_khoan_thanhhang', String(res.data.maTaiKhoan));
+      }
+    language: text/javascript
+order: 9000

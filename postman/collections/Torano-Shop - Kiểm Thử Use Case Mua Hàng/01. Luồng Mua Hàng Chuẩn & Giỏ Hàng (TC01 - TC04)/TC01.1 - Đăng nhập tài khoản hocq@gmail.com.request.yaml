@@ -1,0 +1,30 @@
+$kind: http-request
+name: "TC01.1 - Đăng nhập tài khoản hocq@gmail.com"
+description: "TC01 Bước 1: Đăng nhập hocq@gmail.com / 123456 và lưu JWT token vào biến môi trường."
+url: "{{base_url}}/auth/dang-nhap"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "hocq@gmail.com",
+      "matKhau": "123456"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC01.1 - Dang nhap hocq@gmail.com thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.data.token).to.be.a('string').and.not.empty;
+      });
+      if (res && res.data && res.data.token) {
+          pm.environment.set('token', res.data.token);
+          pm.environment.set('ma_tai_khoan', String(res.data.maTaiKhoan));
+      }
+    language: text/javascript
+order: 1000

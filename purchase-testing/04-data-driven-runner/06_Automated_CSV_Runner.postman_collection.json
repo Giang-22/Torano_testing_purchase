@@ -1,0 +1,104 @@
+{
+  "info": {
+    "_postman_id": "b7c42091-8a1e-4b35-9f0c-000000000006",
+    "name": "Suite 06 - Automated CSV Data-Driven Checkout Runner",
+    "description": "Chạy tự động hàng loạt 13 kịch bản Đặt hàng trong Testcase.docx từ file postman/checkout_data.csv.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "RUN01 - Đặt hàng Data-Driven từ checkout_data.csv",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/don-hang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "don-hang"
+          ]
+        },
+        "description": "Nhấp chuột phải vào thư mục 06 -> Run -> chọn file postman/checkout_data.csv để chạy tự động 13 kịch bản.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tenKhachHang\": \"{{tenKhachHang}}\",\n  \"soDienThoai\": \"{{soDienThoai}}\",\n  \"email\": \"{{email}}\",\n  \"tinhThanh\": \"{{tinhThanh}}\",\n  \"quanHuyen\": \"{{quanHuyen}}\",\n  \"phuongXa\": \"{{phuongXa}}\",\n  \"diaChiCuThe\": \"{{diaChiCuThe}}\",\n  \"ghiChu\": \"{{ghiChu}}\",\n  \"maPhuongThucVanChuyen\": {{maPhuongThucVanChuyen}},\n  \"maPhuongThucThanhToan\": {{maPhuongThucThanhToan}},\n  \"maGiamGiaCode\": \"{{voucherCode}}\",\n  \"xoaKhoiGioHang\": false,\n  \"daThanhToan\": {{daThanhToan}},\n  \"items\": [\n    {\n      \"chiTietSanPhamId\": {{chiTietSanPhamId}},\n      \"soLuong\": {{soLuong}}\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const currentToken = pm.environment.get('token');",
+              "if (!currentToken) {",
+              "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+              "    pm.sendRequest({",
+              "        url: baseUrl + '/auth/dang-nhap',",
+              "        method: 'POST',",
+              "        header: { 'Content-Type': 'application/json' },",
+              "        body: {",
+              "            mode: 'raw',",
+              "            raw: JSON.stringify({ email: 'hocq@gmail.com', matKhau: '123456' })",
+              "        }",
+              "    }, function (err, response) {",
+              "        if (!err && response && response.code === 200) {",
+              "            const body = response.json();",
+              "            if (body && body.data && body.data.token) {",
+              "                pm.environment.set('token', body.data.token);",
+              "                pm.environment.set('ma_tai_khoan', String(body.data.maTaiKhoan));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const expectedStatus = Number(pm.iterationData.get('expectedStatus') || 200);",
+              "const expectedTotal = pm.iterationData.get('expectedThanhTien');",
+              "const tcId = pm.iterationData.get('testCase') || 'Single_Run';",
+              "pm.test('[' + tcId + '] HTTP status khop expectedStatus = ' + expectedStatus, function () {",
+              "    pm.response.to.have.status(expectedStatus);",
+              "});",
+              "if (expectedStatus === 200 && expectedTotal !== undefined && String(expectedTotal) !== '') {",
+              "    const res = pm.response.json();",
+              "    pm.test('[' + tcId + '] Tong thanh toan khop ' + expectedTotal, function () {",
+              "        pm.expect(Number(res.data.thanhTien)).to.eql(Number(expectedTotal));",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

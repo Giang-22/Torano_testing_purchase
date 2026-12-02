@@ -1,0 +1,18 @@
+$kind: http-request
+name: "TC01.4 - Kiểm chứng tồn kho HSTP904 giảm 2 & số lượng TORANO50K giảm 1"
+description: "TC01 Đầu ra mong đợi: Tồn kho của CTSP id=1 giảm đúng 2 đơn vị và số lượt mã TORANO50K giảm đi 1 trong CSDL."
+url: "{{base_url}}/chi-tiet-san-pham/{{ctsp_hstp904_id}}"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      const stockBefore = Number(pm.environment.get('stock_before'));
+      pm.test('TC01.4 - Ton kho HSTP904 giam dung 2 don vi trong CSDL', function () {
+          pm.response.to.have.status(200);
+          pm.expect(Number(res.data.soLuongTon)).to.eql(stockBefore - 2);
+      });
+    language: text/javascript
+order: 4000

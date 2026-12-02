@@ -1,0 +1,3 @@
+$kind: collection
+description: "Đối ứng TC09 đến TC15 trong Testcase.docx (Lưu ý: TC15 làm mới Quận/Huyện khi đổi Tỉnh là xử lý state thuần giao diện Frontend)."
+order: 3000

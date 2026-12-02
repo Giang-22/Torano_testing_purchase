@@ -1,0 +1,43 @@
+$kind: http-request
+name: "TC03.1 - Chặn Mua ngay khi khách hàng chưa đăng nhập (No Token -> 401)"
+description: "TC03 Bước 1: Trạng thái chưa đăng nhập nhấn Mua ngay sản phẩm HSTP904 (SL: 1) -> Hệ thống từ chối HTTP 401."
+url: "{{base_url}}/don-hang"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenKhachHang": "Nguyễn Văn An",
+      "soDienThoai": "0987111222",
+      "email": "an.nv@gmail.com",
+      "tinhThanh": "Thành phố Hà Nội",
+      "quanHuyen": "Quận Cầu Giấy",
+      "phuongXa": "Phường Dịch Vọng Hậu",
+      "diaChiCuThe": "Số 17 Duy Tân",
+      "ghiChu": "Giao giờ hành chính",
+      "maPhuongThucVanChuyen": {{ship_tieuchuan_id}},
+      "maPhuongThucThanhToan": {{pay_cod_id}},
+      "maGiamGiaCode": "",
+      "xoaKhoiGioHang": false,
+      "daThanhToan": false,
+      "items": [
+        {
+          "chiTietSanPhamId": {{ctsp_hstp904_id}},
+          "soLuong": 1
+        }
+      ]
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC03.1 - Chan dat hang khi chua dang nhap (HTTP 401)', function () {
+          pm.response.to.have.status(401);
+          pm.expect(res.code).to.eql(1021);
+      });
+    language: text/javascript
+order: 7000

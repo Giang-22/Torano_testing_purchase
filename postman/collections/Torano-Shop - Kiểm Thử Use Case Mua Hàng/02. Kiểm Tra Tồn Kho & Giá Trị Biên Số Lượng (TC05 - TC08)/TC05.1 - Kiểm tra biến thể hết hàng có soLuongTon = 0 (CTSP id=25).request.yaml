@@ -1,0 +1,17 @@
+$kind: http-request
+name: "TC05.1 - Kiểm tra biến thể hết hàng có soLuongTon = 0 (CTSP id=25)"
+description: "TC05 Bước 2: Mở chi tiết biến thể có số lượng tồn kho bằng 0 để UI vô hiệu hóa nút Mua ngay / Thêm vào giỏ."
+url: "{{base_url}}/chi-tiet-san-pham/{{ctsp_hethang_id}}"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC05.1 - Bien the CTSP id=25 co soLuongTon = 0', function () {
+          pm.response.to.have.status(200);
+          pm.expect(Number(res.data.soLuongTon)).to.eql(0);
+      });
+    language: text/javascript
+order: 1000

@@ -1,0 +1,26 @@
+$kind: http-request
+name: "TC03.2 - Chặn Thêm vào giỏ hàng khi chưa đăng nhập (No Token -> 401)"
+description: "TC03 Bước 2: Gọi API thêm giỏ hàng khi chưa đăng nhập -> Hệ thống trả HTTP 401 yêu cầu đăng nhập."
+url: "{{base_url}}/gio-hang/items"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "chiTietSanPhamId": {{ctsp_hstp904_id}},
+      "soLuong": 1
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC03.2 - Chan thao tac gio hang khi chua dang nhap (HTTP 401)', function () {
+          pm.response.to.have.status(401);
+          pm.expect(res.code).to.eql(1021);
+      });
+    language: text/javascript
+order: 8000

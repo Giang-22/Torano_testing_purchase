@@ -1,0 +1,18 @@
+$kind: http-request
+name: "TC16.0 - Lấy danh sách Phương thức vận chuyển (+30k, +50k, +25k)"
+description: "TC16 Bước 2: Kiểm tra 3 phương thức vận chuyển Tiêu chuẩn (30.000đ), Hỏa tốc (50.000đ), Tiết kiệm (25.000đ)."
+url: "{{base_url}}/phuong-thuc-van-chuyen"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC16.0 - Co du 3 muc phi van chuyen 30000, 50000, 25000', function () {
+          pm.response.to.have.status(200);
+          const fees = res.data.map(x => Number(x.phiVanChuyen));
+          pm.expect(fees).to.include.members([30000, 50000, 25000]);
+      });
+    language: text/javascript
+order: 1000

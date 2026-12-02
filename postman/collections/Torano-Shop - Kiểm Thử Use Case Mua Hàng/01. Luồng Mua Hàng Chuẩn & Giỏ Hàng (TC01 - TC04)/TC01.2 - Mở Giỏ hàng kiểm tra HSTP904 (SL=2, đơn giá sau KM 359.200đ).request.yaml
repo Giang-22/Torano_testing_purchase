@@ -1,0 +1,39 @@
+$kind: http-request
+name: "TC01.2 - Mở Giỏ hàng kiểm tra HSTP904 (SL=2, đơn giá sau KM 359.200đ)"
+description: "TC01 Bước 2-3: Kiểm tra giỏ hàng có Áo polo trơn bo kẻ HSTP904 (Màu Xám nhạt, Size S, SL: 2, giá gốc 449.000đ -> sau KM 20% còn 359.200đ)."
+url: "{{base_url}}/gio-hang?maTaiKhoan={{ma_tai_khoan}}"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';
+      pm.sendRequest(baseUrl + '/chi-tiet-san-pham/1', function (err, r1) {
+          if (!err && r1.code === 200) {
+              pm.environment.set('stock_before', String(r1.json().data.soLuongTon));
+          }
+      });
+      pm.sendRequest(baseUrl + '/giam-gia', function (err, r2) {
+          if (!err && r2.code === 200) {
+              const v = (r2.json().data || []).find(x => x.maCode === 'TORANO50K');
+              if (v) pm.environment.set('voucher_qty_before', String(v.soLuong));
+          }
+      });
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC01.2 - Gio hang chua 2 ao HSTP904 voi don gia sau KM = 359200', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.data.items.length).to.be.at.least(1);
+          const item = res.data.items.find(x => Number(x.chiTietSanPhamId) === 1);
+          pm.expect(item).to.exist;
+          pm.expect(Number(item.soLuong)).to.eql(2);
+          pm.expect(Number(item.donGia)).to.eql(359200);
+          pm.expect(Number(res.data.tongTien)).to.eql(718400);
+      });
+    language: text/javascript
+order: 2000

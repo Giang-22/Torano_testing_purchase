@@ -1,0 +1,51 @@
+$kind: http-request
+name: "TC01.3 - Đặt hàng qua Giỏ hàng (HSTP904 x 2 + TORANO50K)"
+description: "TC01 Bước 4-5: Người nhận Nguyễn Văn An, SĐT 0987111222, Số 17 Duy Tân - Cầu Giấy - Hà Nội, mã TORANO50K."
+url: "{{base_url}}/don-hang"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenKhachHang": "Nguyễn Văn An",
+      "soDienThoai": "0987111222",
+      "email": "an.nv@gmail.com",
+      "tinhThanh": "Thành phố Hà Nội",
+      "quanHuyen": "Quận Cầu Giấy",
+      "phuongXa": "Phường Dịch Vọng Hậu",
+      "diaChiCuThe": "Số 17 Duy Tân",
+      "ghiChu": "Giao giờ hành chính",
+      "maPhuongThucVanChuyen": {{ship_tieuchuan_id}},
+      "maPhuongThucThanhToan": {{pay_cod_id}},
+      "maGiamGiaCode": "TORANO50K",
+      "xoaKhoiGioHang": true,
+      "daThanhToan": false,
+      "items": [
+        {
+          "chiTietSanPhamId": {{ctsp_hstp904_id}},
+          "soLuong": 2
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC01.3 - Dat hang thanh cong, tong thanh toan = 718400 - 50000 + 30000 = 698400', function () {
+          pm.response.to.have.status(200);
+          pm.expect(Number(res.data.tongTienHang)).to.eql(718400);
+          pm.expect(Number(res.data.tienGiamGia)).to.eql(50000);
+          pm.expect(Number(res.data.phiVanChuyen)).to.eql(30000);
+          pm.expect(Number(res.data.thanhTien)).to.eql(698400);
+      });
+      if (res && res.data && res.data.maDonHang) {
+          pm.environment.set('order_id', String(res.data.maDonHang));
+      }
+    language: text/javascript
+order: 3000
