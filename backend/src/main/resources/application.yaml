@@ -1,0 +1,49 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  demo-orders:
+    enabled: ${DEMO_ORDERS_ENABLED:true}
+
+spring:
+  application:
+    name: Torano-Shop
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:backend/.env[.properties]
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 50MB
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:${MYSQL_PORT:3307}/${MYSQL_DATABASE:torano_shop}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8}
+    username: ${SPRING_DATASOURCE_USERNAME:torano_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:torano_pass}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      initialization-fail-timeout: 15000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+cloudinary:
+  name: ${CLOUDINARY_CLOUD_NAME:pbhco4hv}
+  apiKey: ${CLOUDINARY_API_KEY:329487269943568}
+  apiSecret: ${CLOUDINARY_API_SECRET:AQ5EOWUZ7tcRD86z8JmxyTQ1XjY}
+
+gemini:
+  api-key: ${GEMINI_API_KEY:}
+  model: ${GEMINI_MODEL:gemini-3.6-flash}
+  timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:45}
+
+jwt:
+  secretKey: ${JWT_SECRET_KEY:dev-only-secret-key-do-not-use-in-production-must-be-at-least-64-chars-long-for-hs512}
+  expirationDays: ${JWT_EXPIRATION_DAYS:7}
+

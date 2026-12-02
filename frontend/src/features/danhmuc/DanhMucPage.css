@@ -1,0 +1,22 @@
+@import '../sanpham/SanPhamKhachHangPage.css';
+
+.category-store-products {
+  background-color: #ffffff;
+}
+
+.category-store-products .catalog-banner:after {
+  display: none;
+}
+
+.category-store-products .catalog-banner-polo {
+  height: auto;
+  aspect-ratio: auto;
+  background: #ffffff;
+}
+
+.category-store-products .catalog-banner-polo > img {
+  position: static;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}

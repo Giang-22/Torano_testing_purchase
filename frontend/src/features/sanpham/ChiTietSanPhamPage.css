@@ -1,0 +1,705 @@
+.owen-pdp-page {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 24px 32px 80px;
+  color: #323232;
+  font-family: var(--owen-font, 'Plus Jakarta Sans', sans-serif);
+}
+
+.owen-pdp-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: #656565;
+  margin-bottom: 28px;
+}
+
+.owen-pdp-breadcrumb a {
+  color: #656565;
+  text-decoration: none;
+}
+
+.owen-pdp-breadcrumb a:hover {
+  color: #000000;
+  text-decoration: underline;
+}
+
+.owen-pdp-breadcrumb-active {
+  color: #000000;
+  font-weight: 600;
+}
+
+.owen-pdp-layout {
+  display: grid;
+  grid-template-columns: 520px minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.owen-gallery {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  position: sticky;
+  top: calc(var(--h-announce, 36px) + var(--h-header, 65px) + var(--h-nav, 40px) + 16px);
+}
+
+.owen-gallery-thumbs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 80px;
+  flex-shrink: 0;
+}
+
+.owen-thumb-btn {
+  width: 80px;
+  height: 106px;
+  border: 1px solid #E5E5E5;
+  padding: 0;
+  background: #FFFFFF;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 4px;
+  transition: border-color 0.2s;
+}
+
+.owen-thumb-btn:hover {
+  border-color: #656565;
+}
+
+.owen-thumb-btn.active {
+  border: 2px solid #000000;
+}
+
+.owen-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.owen-gallery-main {
+  flex: 1;
+  max-width: 520px;
+  background: #F8F8F8;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #F0F0F0;
+}
+
+.owen-main-img {
+  width: 100%;
+  max-height: 620px;
+  object-fit: contain;
+  display: block;
+}
+
+.owen-pdp-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.owen-pdp-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.owen-pdp-title {
+  font-size: 24px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #000000;
+  margin: 0 0 6px;
+  line-height: 1.3;
+}
+
+.owen-wishlist-toggle {
+  background: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 20px;
+  color: #656565;
+  transition: all 0.2s;
+}
+
+.owen-wishlist-toggle:hover {
+  border-color: #000000;
+  color: #000000;
+}
+
+.owen-wishlist-toggle.active {
+  color: #DB2C38;
+  border-color: #DB2C38;
+}
+
+.owen-pdp-sku {
+  font-size: 13px;
+  font-weight: 600;
+  color: #656565;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.owen-pdp-prices {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.owen-pdp-price-current {
+  font-size: 28px;
+  font-weight: 700;
+  color: #000000;
+}
+
+.owen-pdp-price-old {
+  font-size: 18px;
+  font-weight: 500;
+  color: #DB2C38;
+  text-decoration: line-through;
+}
+
+.owen-pdp-price-badge {
+  background: #DB2C38;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.owen-loyalty-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #F3F3F3;
+  border: 1px solid #E5E5E5;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #323232;
+  margin-bottom: 20px;
+  align-self: flex-start;
+}
+
+.owen-loyalty-icon {
+  font-size: 14px;
+}
+
+.owen-pdp-divider {
+  height: 1px;
+  background: #E5E5E5;
+  margin: 18px 0;
+}
+
+.owen-attr-block {
+  margin-bottom: 20px;
+}
+
+.owen-attr-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.owen-attr-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #000000;
+}
+
+.owen-attr-label span {
+  font-weight: 400;
+  color: #656565;
+}
+
+.owen-size-guide-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #000000;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.owen-swatch-list {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.owen-color-swatch-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid #BABABA;
+  cursor: pointer;
+  padding: 2px;
+  background-clip: content-box;
+  transition: outline 0.15s;
+}
+
+.owen-color-swatch-btn.active {
+  outline: 2px solid #000000;
+  outline-offset: 2px;
+  border-color: #000000;
+}
+
+.owen-size-pill-list {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.owen-size-pill-btn {
+  width: 55px;
+  height: 40px;
+  border-radius: 6px;
+  background: #F3F3F3;
+  color: #262626;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.owen-size-pill-btn:hover:not(:disabled) {
+  border-color: #000000;
+}
+
+.owen-size-pill-btn.active {
+  background: #000000;
+  color: #FFFFFF;
+  border-color: #000000;
+}
+
+.owen-size-pill-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.owen-stock-status {
+  font-size: 13px;
+  color: #656565;
+  margin-top: 8px;
+}
+
+.owen-pdp-action-cluster {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.owen-qty-control {
+  display: flex;
+  align-items: center;
+  border: 1px solid #BABABA;
+  border-radius: 6px;
+  height: 52px;
+  background: #FFFFFF;
+}
+
+.owen-qty-control:focus-within {
+  border-color: #000000;
+}
+
+.owen-qty-button {
+  width: 44px;
+  height: 100%;
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #323232;
+}
+
+.owen-qty-button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.owen-qty-display {
+  width: 52px;
+  height: 100%;
+  border: none;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #000000;
+  background: transparent;
+}
+
+.owen-qty-display:focus {
+  outline: none;
+}
+
+.owen-btn-add-cart-primary {
+  flex: 1;
+  height: 52px;
+  background: #000000;
+  color: #FFFAFA;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: background-color 0.2s;
+}
+
+.owen-btn-add-cart-primary:hover:not(:disabled) {
+  background: #242424;
+}
+
+.owen-btn-add-cart-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.owen-btn-buy-now-prominent {
+  width: 100%;
+  height: 52px;
+  background: #000000;
+  color: #FFFFFF;
+  border: 1px solid #000000;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 12px;
+  transition: background-color 0.2s;
+}
+
+.owen-btn-buy-now-prominent:hover:not(:disabled) {
+  background: #242424;
+}
+
+.owen-btn-buy-now-prominent:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.owen-accordion-group {
+  border-top: 1px solid #E5E5E5;
+  margin-top: 36px;
+}
+
+.owen-accordion-card {
+  border-bottom: 1px solid #E5E5E5;
+}
+
+.owen-accordion-toggle {
+  width: 100%;
+  padding: 18px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: none;
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #000000;
+  cursor: pointer;
+  text-align: left;
+}
+
+.owen-accordion-icon {
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.owen-accordion-content {
+  padding: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #444444;
+}
+
+.owen-accordion-content ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.owen-accordion-content li {
+  margin-bottom: 6px;
+}
+
+.owen-product-description {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  white-space: normal;
+}
+
+.owen-description-line {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.owen-description-heading {
+  flex: 0 0 auto;
+  color: #222222;
+  font-weight: 600;
+}
+
+.owen-description-line.is-bullet {
+  padding-left: 10px;
+}
+
+.owen-description-bullet {
+  flex: 0 0 auto;
+  color: #777777;
+}
+
+.owen-product-description-empty {
+  margin: 0;
+}
+
+.owen-pdp-product-shelf {
+  margin-top: 52px;
+}
+
+.owen-pdp-product-shelf h2 {
+  margin: 0 0 18px;
+  padding-left: 12px;
+  border-left: 3px solid #000000;
+  color: #111111;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.owen-pdp-product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.owen-pdp-product-card {
+  min-width: 0;
+}
+
+.owen-pdp-product-grid .card .media {
+  aspect-ratio: 3 / 4;
+  border-radius: 7px;
+}
+
+.owen-pdp-product-grid .card .info {
+  padding-top: 9px;
+}
+
+.owen-pdp-shelf-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.owen-pdp-shelf-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.owen-pdp-shelf-controls button {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #e5e5e5;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #17181c;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.owen-pdp-shelf-controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  box-shadow: none;
+}
+
+.owen-pdp-shelf-controls button svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.owen-recent-products-viewport {
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+}
+
+.owen-recent-products-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.owen-recent-products-track {
+  display: flex;
+  gap: 18px;
+}
+
+.owen-recent-products-track .owen-pdp-product-card {
+  flex: 0 0 calc((100% - 54px) / 4);
+  scroll-snap-align: start;
+}
+
+.owen-size-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.owen-size-modal {
+  background: #FFFFFF;
+  width: 100%;
+  max-width: 600px;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.owen-size-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #E5E5E5;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.owen-size-modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.owen-size-modal-close {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.owen-size-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.owen-size-table th,
+.owen-size-table td {
+  border: 1px solid #E5E5E5;
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.owen-size-table th {
+  background: #F5F5F5;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .owen-pdp-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .owen-gallery {
+    position: static;
+  }
+  .grid.owen-pdp-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .owen-recent-products-track .owen-pdp-product-card {
+    flex-basis: calc((100% - 36px) / 3);
+  }
+}
+
+@media (max-width: 600px) {
+  .owen-pdp-page {
+    padding: 16px 16px 60px;
+  }
+  .owen-gallery {
+    flex-direction: column-reverse;
+  }
+  .owen-gallery-thumbs {
+    flex-direction: row;
+    width: 100%;
+    overflow-x: auto;
+  }
+  .owen-thumb-btn {
+    width: 64px;
+    height: 84px;
+  }
+  .owen-pdp-action-cluster {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .grid.owen-pdp-product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .owen-recent-products-track {
+    gap: 12px;
+  }
+  .owen-recent-products-track .owen-pdp-product-card {
+    flex-basis: calc((100% - 12px) / 2);
+  }
+  .owen-qty-control {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

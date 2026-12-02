@@ -1,0 +1,255 @@
+.owen-success-page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+  color: #323232;
+  font-family: var(--owen-font, 'SVN-Gilroy', 'Plus Jakarta Sans', sans-serif);
+}
+
+.owen-success-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  border-radius: 6px;
+  padding: 32px 36px;
+  margin-bottom: 32px;
+}
+
+.owen-success-card-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.owen-success-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid #28A745;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #28A745;
+  font-size: 30px;
+  margin-bottom: 14px;
+}
+
+.owen-success-title {
+  font-size: 24px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #000000;
+  margin: 0 0 6px;
+}
+
+.owen-success-email-notice {
+  font-size: 13px;
+  color: #656565;
+  margin: 0;
+}
+
+.owen-success-layout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1.12fr);
+  gap: 32px;
+  align-items: stretch;
+}
+
+.owen-success-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 4px;
+}
+
+.owen-success-meta-line {
+  font-size: 14px;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+.owen-success-divider {
+  width: 1px;
+  background: #E5E5E5;
+  align-self: stretch;
+}
+
+.owen-success-right-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 20px;
+}
+
+.owen-success-info-label {
+  color: #656565;
+}
+
+.owen-success-info-val {
+  color: #000000;
+  font-weight: 500;
+}
+
+.owen-success-info-val.bold {
+  font-weight: 700;
+}
+
+.owen-success-info-val.highlight {
+  font-weight: 800;
+  font-size: 18px;
+  color: #000000;
+}
+
+.owen-success-prod-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.owen-success-prod-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.owen-success-thumb {
+  width: 72px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #F5F5F5;
+  border: 1px solid #E5E5E5;
+  flex-shrink: 0;
+}
+
+.owen-success-thumb-placeholder {
+  display: block;
+}
+
+.owen-success-prod-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.owen-success-prod-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #000000;
+  line-height: 1.35;
+}
+
+.owen-success-prod-price {
+  font-size: 15px;
+  font-weight: 600;
+  color: #000000;
+}
+
+.owen-success-prod-qty {
+  font-size: 13px;
+  font-weight: 500;
+  color: #656565;
+}
+
+.owen-success-prod-sub {
+  font-size: 13px;
+  color: #656565;
+}
+
+.owen-success-summary-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid #F0F0F0;
+  font-size: 14px;
+}
+
+.owen-success-summary-row-split {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
+.owen-success-summary-row {
+  font-size: 14px;
+}
+
+.owen-success-summary-total {
+  margin-top: 4px;
+  font-size: 16px;
+}
+
+.owen-success-total-label {
+  font-weight: 700;
+  color: #000000;
+}
+
+.owen-success-actions-bar {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.owen-btn-continue-shopping {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 28px;
+  background: #000000;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.owen-btn-continue-shopping:hover {
+  background: #242424;
+}
+
+.owen-btn-view-history {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 28px;
+  background: #FFFFFF;
+  color: #000000;
+  border: 1px solid #000000;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.owen-btn-view-history:hover {
+  background: #F5F5F5;
+}
+
+@media (max-width: 768px) {
+  .owen-success-card {
+    padding: 24px 18px;
+  }
+  .owen-success-layout-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .owen-success-divider {
+    width: 100%;
+    height: 1px;
+  }
+  .owen-success-actions-bar {
+    flex-direction: column;
+  }
+}

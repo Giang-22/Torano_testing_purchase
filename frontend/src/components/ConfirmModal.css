@@ -1,0 +1,183 @@
+.owen-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background-color: rgb(22 21 18 / 56%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: owenFadeIn 0.16s ease-out;
+}
+
+.owen-modal-card {
+  width: 100%;
+  max-width: 460px;
+  background-color: #fff;
+  border: 1px solid #e9e5dc;
+  border-radius: 15px;
+  box-shadow: 0 22px 70px rgb(0 0 0 / 24%);
+  padding: 26px;
+  position: relative;
+  animation: owenSlideUp 0.18s ease-out;
+}
+
+.owen-modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.owen-modal-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  text-transform: uppercase;
+}
+
+.owen-modal-badge.badge-danger {
+  background-color: #fff0ee;
+  color: #b64236;
+}
+
+.owen-modal-badge.badge-warning {
+  background-color: #fbf0d9;
+  color: #9a6b1c;
+}
+
+.owen-modal-badge.badge-restore {
+  background-color: #e7f5e9;
+  color: #327c43;
+}
+
+.owen-modal-close {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  background: #fff;
+  border: 1px solid #e9e5dc;
+  border-radius: 8px;
+  font-size: 20px;
+  line-height: 1;
+  color: #514d45;
+  cursor: pointer;
+}
+
+.owen-modal-close:hover {
+  border-color: #c8963e;
+  color: #946517;
+}
+
+.owen-modal-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #27251f;
+  margin-bottom: 10px;
+}
+
+.owen-modal-message {
+  font-size: 13px;
+  color: #27251f;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.owen-modal-sub {
+  background-color: #fbfaf7;
+  border-left: 3px solid #c8963e;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #77736b;
+  margin-bottom: 20px;
+}
+
+.owen-modal-card.variant-danger .owen-modal-sub {
+  border-left-color: #b64236;
+  background-color: #fff6f4;
+  color: #9d372a;
+}
+
+.owen-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.owen-modal-btn-cancel {
+  min-height: 42px;
+  background-color: #fff;
+  color: #514d45;
+  border: 1px solid #e9e5dc;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.owen-modal-btn-cancel:hover {
+  background-color: #f6f4ef;
+  border-color: #aaa398;
+}
+
+.owen-modal-btn-confirm {
+  min-height: 42px;
+  background-color: #000000;
+  color: #fff;
+  border: 1px solid #000000;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.owen-modal-btn-confirm:hover,
+.owen-modal-btn-confirm.btn-danger:hover,
+.owen-modal-btn-confirm.btn-warning:hover,
+.owen-modal-btn-confirm.btn-restore:hover,
+.owen-modal-btn-confirm.btn-default:hover {
+  background-color: #242424;
+  border-color: #242424;
+}
+
+.owen-modal-btn-confirm.btn-danger,
+.owen-modal-btn-confirm.btn-warning,
+.owen-modal-btn-confirm.btn-restore,
+.owen-modal-btn-confirm.btn-default {
+  background-color: #000000;
+  color: #fff;
+  border-color: #000000;
+}
+
+.owen-modal-btn-confirm:disabled,
+.owen-modal-btn-cancel:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@keyframes owenFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes owenSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,228 @@
+.owen-admin-shell {
+  font-family: var(--owen-font);
+  min-width: 0;
+  min-height: 100vh;
+  padding-left: 260px;
+  background-color: var(--owen-bg-subtle);
+}
+
+.owen-admin-sidebar {
+  background-color: var(--owen-black);
+  color: var(--owen-white);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 18px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 260px;
+  height: 100vh;
+  z-index: 60;
+}
+
+.owen-admin-brand {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  margin-bottom: 22px;
+}
+
+.owen-admin-brand-logo {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: var(--owen-white);
+}
+
+.owen-admin-brand-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  color: var(--owen-text-light);
+  margin-top: 4px;
+}
+
+.owen-admin-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--owen-text-light);
+  margin-bottom: 10px;
+  padding: 0 10px;
+}
+
+.owen-admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.owen-admin-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 14px;
+  background: transparent;
+  color: #CCCCCC;
+  border: 1px solid transparent;
+  border-radius: var(--owen-radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.owen-admin-nav-btn:hover {
+  background-color: var(--owen-dark);
+  color: var(--owen-white);
+}
+
+.owen-admin-nav-btn.active {
+  background-color: var(--owen-white);
+  color: var(--owen-black);
+  font-weight: 700;
+}
+
+.owen-admin-nav-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--owen-black);
+}
+
+.owen-admin-sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.owen-admin-back-store {
+  width: 100%;
+  padding: 11px 14px;
+  background-color: var(--owen-dark);
+  color: var(--owen-white);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--owen-radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.owen-admin-back-store:hover {
+  background-color: var(--owen-white);
+  color: var(--owen-black);
+}
+
+.owen-admin-auth-link {
+  width: 100%;
+  padding: 9px 14px;
+  background: transparent;
+  color: var(--owen-text-light);
+  border: none;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.owen-admin-auth-link:hover {
+  color: var(--owen-white);
+}
+
+.owen-admin-workspace {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.owen-admin-topbar {
+  height: 64px;
+  background-color: var(--owen-white);
+  border-bottom: 1px solid var(--owen-border-light);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.owen-admin-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.owen-admin-bc-muted {
+  color: var(--owen-text-light);
+  font-weight: 600;
+}
+
+.owen-admin-bc-sep {
+  color: var(--owen-border-divider);
+}
+
+.owen-admin-bc-current {
+  color: var(--owen-black);
+  font-weight: 700;
+}
+
+.owen-admin-view-store-btn {
+  padding: 8px 16px;
+  background-color: var(--owen-bg-pill);
+  color: var(--owen-black);
+  border: 1px solid var(--owen-border-input);
+  border-radius: var(--owen-radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.owen-admin-view-store-btn:hover {
+  background-color: var(--owen-black);
+  color: var(--owen-white);
+  border-color: var(--owen-black);
+}
+
+.owen-admin-content {
+  min-width: 0;
+  padding: 28px 32px 64px;
+}
+
+@media (max-width: 960px) {
+  .owen-admin-shell {
+    padding-left: 0;
+  }
+
+  .owen-admin-sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding: 16px;
+  }
+
+  .owen-admin-content {
+    padding: 20px 16px 48px;
+  }
+
+  .owen-admin-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .owen-admin-nav-btn {
+    width: auto;
+  }
+}

@@ -1,0 +1,79 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --owen-font: 'SVN-Gilroy', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --owen-black: #000000;
+  --owen-dark: #242424;
+  --owen-charcoal: #121212;
+  --owen-text-main: #323232;
+  --owen-text-heading: #000000;
+  --owen-text-muted: #656565;
+  --owen-text-light: #878787;
+  --owen-white: #FFFFFF;
+  --owen-snow: #FFFAFA;
+  --owen-bg-subtle: #F5F5F5;
+  --owen-bg-pill: #F3F3F3;
+  --owen-bg-neutral-btn: #DADADA;
+  --owen-sale-red: #DB2C38;
+  --owen-sale-red-alt: #DA3833;
+  --owen-border-light: #E5E5E5;
+  --owen-border-input: #BABABA;
+  --owen-border-divider: #CFD3CB;
+  --owen-border-active: #000000;
+  --owen-radius-sm: 4px;
+  --owen-radius-md: 6px;
+  --owen-radius-lg: 8px;
+  --owen-container: 1440px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--owen-font);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--owen-text-main);
+  background-color: var(--owen-white);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+body:has(
+  .sp-modal-overlay,
+  .owen-modal-backdrop,
+  .admin-order-modal-backdrop,
+  .owen-size-modal-backdrop,
+  .owen-checkout-backdrop,
+  .owen-vnpay-modal-backdrop,
+  .auth-wrapper.auth-modal
+) {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+.sp-modal-overlay,
+.owen-modal-backdrop,
+.admin-order-modal-backdrop,
+.owen-size-modal-backdrop,
+.owen-checkout-backdrop,
+.owen-vnpay-modal-backdrop,
+.auth-wrapper.auth-modal {
+  overscroll-behavior: contain;
+}

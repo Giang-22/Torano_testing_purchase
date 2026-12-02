@@ -1,0 +1,12 @@
+target/
+.git/
+.idea/
+.vscode/
+memory-bank/
+tasks/
+*.iml
+*.log
+.env
+.env.*
+HELP.md
+README.md
